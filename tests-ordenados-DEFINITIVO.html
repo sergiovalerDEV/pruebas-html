@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerar exportaciones de Figma · definitivo</title>
+<style>
+:root{
+  --font:'Montserrat','Segoe UI',Arial,sans-serif;--mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  --eci-green:#006A4E;--eci-green2:#004F3A;--bg:#F7F7F7;--surface:#FFF;--surface2:#F0F0F0;
+  --border:#DDD;--text:#1A1A1A;--text2:#555;--text3:#888;--accent:#5b5ef4;--accent2:#7c3aed;
+  --success:#059669;--success-bg:#ecfdf5;--warning:#d97706;--warning-bg:rgba(217,119,6,.08);
+  --error:#dc2626;--error-bg:#fef2f2;--r:4px;--r2:10px;--tr:.18s ease;
+}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d0f;--surface:#16161a;--surface2:#1e1e24;--border:#2a2a35;--text:#e8e8f0;--text2:#9595ad;--text3:#6b6b82;--accent:#7375ff;--accent2:#a78bfa;--success:#34d399;--success-bg:#0d1a14;--warning:#f59e0b;--warning-bg:rgba(245,158,11,.08);--error:#f87171;--error-bg:#1a0d0d}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--font);min-height:100vh;-webkit-font-smoothing:antialiased;transition:background var(--tr),color var(--tr)}
+.app-header{height:52px;background:var(--eci-green);border-bottom:2px solid var(--eci-green2);display:flex;align-items:center;padding:0 28px;color:#fff;box-shadow:0 1px 5px rgba(0,0,0,.16)}
+.header-inner{width:100%;max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.brand-mark{font-size:18px;font-weight:800;letter-spacing:-.02em}.brand-sep{width:1px;height:22px;background:rgba(255,255,255,.32)}
+.brand-tool{font-size:12px;font-weight:600;color:rgba(255,255,255,.82);letter-spacing:.02em}.brand-version{margin-left:auto;font:9px var(--mono);color:rgba(255,255,255,.62);background:rgba(0,0,0,.18);padding:3px 7px;border-radius:var(--r)}
+main{max-width:1100px;margin:0 auto;padding:32px 24px 72px}
+.page-title{margin-bottom:22px}h1{font-size:23px;line-height:1.2;margin:0 0 7px;font-weight:800;letter-spacing:-.025em}h2{font-size:14px;margin:0;font-weight:750}
+p{margin:8px 0}.sm{font-size:12px;color:var(--text3);line-height:1.55}
+#msg{position:sticky;top:12px;z-index:5;padding:11px 14px;border-radius:6px;margin:0 0 16px;background:var(--surface);border:1px solid var(--border);box-shadow:0 3px 12px rgba(0,0,0,.05);min-height:42px;font-size:13px;font-weight:600}
+section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.035)}
+section h2{display:flex;align-items:center;gap:8px;margin-bottom:12px}section h2::before{content:'';width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+label{display:inline-flex;gap:8px;align-items:center;margin:0 14px 10px 0;font-size:12px;font-weight:700;color:var(--text2)}
+input,select,button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 11px;transition:border-color var(--tr),background var(--tr),box-shadow var(--tr),transform var(--tr)}
+input:hover,select:hover{border-color:#b9b9c5}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,94,244,.12);outline:none}
+input[type=number]{width:78px}input[type=file]{max-width:330px;font-size:12px}input::file-selector-button{margin:-8px 10px -8px -11px;padding:8px 11px;border:0;border-right:1px solid var(--border);background:var(--surface2);color:var(--text2);font-weight:700;cursor:pointer}
+button{cursor:pointer;background:var(--eci-green);color:#fff;border-color:var(--eci-green);font-weight:750;letter-spacing:.01em}button:hover:not(:disabled){background:var(--eci-green2);border-color:var(--eci-green2);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn2{background:var(--surface2);color:var(--text2);border-color:var(--border)}.btn2:hover:not(:disabled){background:var(--accent);color:#fff;border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ok{color:var(--success)!important}.er{color:var(--error)!important}.wa{color:var(--warning)!important}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:2px 0 10px}.btns label{margin:0}
+code{font:11px var(--mono);background:var(--surface2);padding:1px 4px;border-radius:3px}
+#fstat{font-family:var(--mono);font-size:11px;color:var(--text2)}
+/* registro */
+.logbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.logbar .sp{flex:1}.logbar button{padding:4px 10px;font-size:11px}
+#live{font:11px var(--mono);color:var(--text2);display:inline-flex;align-items:center;gap:7px}#live i{width:8px;height:8px;border-radius:50%;background:var(--text3);display:inline-block}#live.run i{background:var(--success);animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.25}}
+#log{height:210px;overflow:auto;font:11px/1.55 var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 9px;white-space:pre-wrap;word-break:break-word}
+.lg .lt{color:var(--text3);margin-right:8px}.lg .ls{display:inline-block;min-width:52px;font-weight:800;color:var(--accent);margin-right:8px}.lg.er{color:var(--error)}.lg.ok{color:var(--success)}.lg.wa{color:var(--warning)}
+/* captura */
+#shot{position:relative;margin-top:14px;touch-action:none;user-select:none;cursor:crosshair;border:1px dashed var(--border);border-radius:8px;background:var(--surface2);overflow:auto;max-height:70vh;min-height:44px}
+#shot:empty::before{content:'Vista previa de la captura';display:flex;align-items:center;justify-content:center;min-height:92px;color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#stage{position:relative;margin:0 auto}#stage img{display:block;width:100%}
+.bx{position:absolute;border:2px solid var(--accent);background:rgba(91,94,244,.14);cursor:pointer;transition:border-color var(--tr),background var(--tr)}.bx:hover{border-color:var(--error);background:rgba(220,38,38,.18)}.bx::after{content:attr(data-n);position:absolute;top:-1px;left:-1px;background:var(--accent);color:#fff;padding:1px 7px;font:700 12px/20px var(--mono);border-radius:0 0 4px 0}
+.bx.wb{border-color:var(--warning);background:rgba(217,119,6,.14)}.bx.wb::after{background:var(--warning)}
+#zoom{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;gap:4px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.18)}#zoom[hidden]{display:none}#zoom button{padding:4px 10px;font-size:12px}#zv{font:11px var(--mono);min-width:46px;text-align:center;color:var(--text2)}
+/* tabla */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:760px}th{padding:9px 10px;background:var(--surface2);color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:800;text-align:left}td{padding:9px 10px;border-top:1px solid var(--border);text-align:left;vertical-align:middle;font-size:12px}tbody tr:hover{background:rgba(91,94,244,.035)}td:first-child{font-family:var(--mono);font-weight:700;color:var(--text3);white-space:nowrap}td img{height:44px;max-width:80px;object-fit:contain;display:inline-block;vertical-align:middle;border-radius:4px;background:var(--surface2);border:1px solid var(--border)}td select{max-width:240px}#sum{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.mv{padding:1px 6px;font-size:10px;margin-left:4px;background:var(--surface2);color:var(--text2);border-color:var(--border)}
+#left{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#left p{width:100%;margin:0}#left figure{margin:0;width:96px;font:10px/1.3 var(--mono);color:var(--text3);word-break:break-all;text-align:center}#left img{width:96px;height:64px;object-fit:contain;background:var(--surface2);border:1px solid var(--border);border-radius:4px;display:block;margin-bottom:3px}
+.app-footer{max-width:1100px;margin:0 auto;padding:0 24px 28px;text-align:center;color:var(--text3);font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+@media(max-width:700px){.app-header{padding:0 16px}.brand-sep,.brand-tool{display:none}main{padding:24px 14px 56px}section{padding:15px}label{display:flex;margin-right:0;align-items:flex-start;flex-direction:column;gap:5px}input[type=file],input:not([type=file]){max-width:100%;width:100%}input[type=number]{width:100%}button{width:100%;justify-content:center}.brand-version{display:none}}
+</style>
+</head>
+<body>
+<header class="app-header"><div class="header-inner"><div class="brand-mark">El Corte Inglés</div><div class="brand-sep"></div><div class="brand-tool">Herramientas de producción</div><div class="brand-version">FIGMA · v3 definitivo</div></div></header>
+<main>
+<div class="page-title">
+<h1>Numerar exportaciones de Figma</h1>
+<p class="sm">Funciona en Chrome, Edge y otros navegadores Chromium (Windows y Mac). Firefox y Safari no permiten modificar carpetas.</p>
+</div>
+
+<section>
+  <h2>Registro de actividad</h2>
+  <div class="logbar"><span id="live"><i></i><span>En espera</span></span><span class="sp"></span><button id="logcp" class="btn2">Copiar registro</button><button id="logcl" class="btn2">Limpiar</button></div>
+  <div id="log"></div>
+</section>
+
+<div id="msg">Empieza eligiendo la carpeta «assets» o el archivo .zip exportado.</div>
+
+<section>
+  <h2>1. Carpeta de imágenes</h2>
+  <div class="btns"><button id="dir">Elegir carpeta «assets»</button><button id="zip" class="btn2">Elegir archivo .zip</button><button id="zipdir" class="btn2" hidden>Confirmar la carpeta del zip</button></div>
+  <p class="sm"><b>Carpeta:</b> tiene que llamarse exactamente <code>assets</code>. Todas sus imágenes, también las de subcarpetas, pasan a la raíz de assets con un nombre aleatorio (aunque se llamen igual, se conservan todas); el resto de archivos y las subcarpetas se borran.<br><b>ZIP:</b> se descomprime junto al zip, en una carpeta nueva <code>assets</code>, con el mismo criterio, y después se borra el zip.<br>Antes de borrar nada se pide confirmación: el navegador no puede enviar archivos a la papelera, así que el borrado es definitivo.</p>
+  <p id="fstat"></p>
+</section>
+
+<section>
+  <h2>2. Captura de Figma</h2>
+  <label>Archivo <input type="file" id="in" accept="image/*" disabled></label>
+  <label>Tamaño mínimo (px) <input type="number" id="min" value="20" min="8"></label>
+  <button id="ro" class="btn2" disabled>Reordenar por posición</button>
+  <p class="sm">Cada imagen de assets se busca en la captura; solo tienen recuadro las que aparecen. La numeración sigue el orden de aparición (filas de arriba abajo, de izquierda a derecha). Para comparar se quitan 2 px por borde a cada recuadro de la captura; los archivos de assets no se tocan. Clic en un recuadro para eliminarlo; arrastra sobre la captura para añadir uno. En la tabla puedes cambiar el archivo de cada recuadro y su posición (▲▼). Zoom: esquina inferior derecha o Ctrl + rueda.</p>
+  <div id="shot"></div>
+</section>
+
+<section>
+  <h2>3. Categoría y orden</h2>
+  <div class="btns"><label>Categoría <input id="cat" placeholder="producto" autocomplete="off"></label><button id="go" disabled>Ordenar</button><button id="dg" class="btn2" disabled>Descargar diagnóstico</button></div>
+  <p class="sm">«Ordenar» renombra cada archivo de assets como <code>NN_categoría</code> según el número de su recuadro. Nunca se sobrescribe ningún archivo. Las imágenes sin recuadro conservan su nombre aleatorio.</p>
+  <p id="sum" class="sm"></p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Captura</th><th>Archivo de assets</th><th>Nuevo nombre</th><th>Estado</th></tr></thead>
+    <tbody id="tb"><tr><td colspan="5" class="sm">Los recuadros aparecerán aquí al cargar la captura.</td></tr></tbody>
+  </table></div>
+  <div id="left"></div>
+</section>
+</main>
+<div id="zoom" hidden><button id="zm" class="btn2" title="Alejar">−</button><span id="zv">100%</span><button id="zp" class="btn2" title="Acercar">+</button><button id="zf" class="btn2" title="Ver la captura entera">Ajustar</button><button id="z1" class="btn2" title="Tamaño real">1:1</button></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+// Estado: carpeta «assets» y sus imágenes (la referencia), captura, resultados de búsqueda por imagen, recuadros y tabla
+const S = {dir: null, zip: null, files: [], names: new Set(), img: null, shotFile: null, res: [], boxes: [], rows: [], sum: '', busy: false, done: false, reload: false, zoom: 1, fit: 'w'};
+let SH = null; // captura preparada para el motor
+
+const msg = (t, c = '') => { const m = $('#msg'); m.textContent = t; m.className = c; };
+const clean = v => v.replace(/[\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '_');
+const wait = (ms = 0) => new Promise(r => setTimeout(r, ms));
+let lastTick = 0; const tick = async () => { if (performance.now() - lastTick > 40) { await wait(0); lastTick = performance.now(); } }; // cede el hilo: la página nunca se congela
+const size = i => [i.naturalWidth || i.width || 1, i.naturalHeight || i.height || 1];
+const pct = v => Math.round(Math.max(0, v || 0) * 100) + '%';
+const ms = t => Math.round(performance.now() - t) + ' ms';
+const loadImg = f => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('no se pudo decodificar la imagen')); i.src = URL.createObjectURL(f); });
+
+// ===================== REGISTRO =====================
+const LIVE = {t0: 0, step: '', txt: ''};
+function log(step, text, cls = '') {
+  const el = $('#log'), row = document.createElement('div'), t = new Date();
+  row.className = 'lg ' + cls;
+  row.innerHTML = `<span class="lt">${t.toTimeString().slice(0, 8)}.${String(t.getMilliseconds()).padStart(3, '0')}</span><span class="ls">Paso ${step}</span>`;
+  row.append(text);
+  const stick = el.scrollTop + el.clientHeight >= el.scrollHeight - 40;
+  el.append(row); while (el.childElementCount > 4000) el.firstChild.remove();
+  if (stick) el.scrollTop = el.scrollHeight;
+}
+const live = (step, txt) => { LIVE.step = step; LIVE.txt = txt; };
+const begin = (step, txt) => { LIVE.t0 = performance.now(); live(step, txt); };
+setInterval(() => { // latido: si este contador avanza, el programa está vivo
+  const l = $('#live'); l.className = S.busy ? 'run' : '';
+  l.lastChild.textContent = S.busy ? `Paso ${LIVE.step} · ${LIVE.txt} · ${((performance.now() - LIVE.t0) / 1000).toFixed(1)} s` : 'En espera';
+}, 200);
+
+// ===================== MOTOR DE BÚSQUEDA =====================
+// Figma no gira ni deforma las imágenes: cada imagen de assets aparece en la captura con una escala s y un desplazamiento (tx, ty),
+// recortada por su marco (relleno) y quizá tapada en parte (textos, insignias). Para cada imagen:
+//  a) puntos clave (esquinas de Harris con descriptor binario BRIEF) en pirámides de escala de la imagen y de la captura; cada
+//     coincidencia vota una escala y un desplazamiento (transformada de Hough) -> hipótesis de posición
+//  b) bloques de la captura distintos del fondo -> hipótesis "rellenar" (recorte centrado o a un lado) y "encajar"
+//  c) cada hipótesis se afina (búsqueda local de escala y posición) y se verifica celda a celda en color y estructura;
+//     la zona que coincide es el recuadro (lo que Figma recorta queda fuera)
+//  d) reparto óptimo global (algoritmo húngaro): cada imagen en una posición y cada posición con una imagen
+const E = {BASE: 448, F: Math.pow(2, -.25), PATCH: 11, CELL: 12, HMIN: 30, KP_A: 130, WORK_W: 1400, WORK_PX: 4.2e6, GOOD: 24, MAXOFF: 16, T_OK: .62, T_LOW: .45};
+
+const POP = new Uint8Array(65536); for (let i = 1; i < 65536; i++) POP[i] = POP[i >> 1] + (i & 1);
+const PAIRS = (() => { // 256 parejas de puntos del descriptor (distribución gaussiana, semilla fija)
+  let s = 20261222; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, g = () => { let u = 0; for (let k = 0; k < 6; k++) u += r(); return Math.max(-E.PATCH, Math.min(E.PATCH, Math.round((u - 3) * 6.5))); };
+  const p = new Int8Array(1024); for (let i = 0; i < 1024; i++) p[i] = g(); return p;
+})();
+
+function drawScaled(src, sw, sh, w, h) { // redimensiona con reducciones sucesivas a la mitad (calidad alta)
+  const mk = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; return [c, x]; };
+  let cur = src, cW = sw, cH = sh;
+  while (cW / 2 >= w && cH / 2 >= h) { const [c, x] = mk(Math.ceil(cW / 2), Math.ceil(cH / 2)); x.drawImage(cur, 0, 0, cW, cH, 0, 0, c.width, c.height); cur = c; cW = c.width; cH = c.height; }
+  const [c, x] = mk(w, h); x.drawImage(cur, 0, 0, cW, cH, 0, 0, w, h); return c;
+}
+const pixels = (c, w, h) => c.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, w, h).data;
+function grayOf(d, n) { // gris (con transparencia compuesta sobre blanco)
+  const g = new Float32Array(n);
+  for (let i = 0, k = 0; i < n; i++, k += 4) { const a = d[k + 3] / 255; g[i] = (.299 * d[k] + .587 * d[k + 1] + .114 * d[k + 2]) * a + 255 * (1 - a); }
+  return g;
+}
+function blur(src, W, H, r) { // desenfoque de caja separable
+  const tmp = new Float32Array(W * H), out = new Float32Array(W * H), n = 2 * r + 1;
+  for (let y = 0; y < H; y++) { const o = y * W; let acc = 0; for (let x = -r; x <= r; x++) acc += src[o + Math.min(W - 1, Math.max(0, x))]; for (let x = 0; x < W; x++) { tmp[o + x] = acc / n; acc += src[o + Math.min(W - 1, x + r + 1)] - src[o + Math.max(0, x - r)]; } }
+  for (let x = 0; x < W; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += tmp[Math.min(H - 1, Math.max(0, y)) * W + x]; for (let y = 0; y < H; y++) { out[y * W + x] = acc / n; acc += tmp[Math.min(H - 1, y + r + 1) * W + x] - tmp[Math.max(0, y - r) * W + x]; } }
+  return out;
+}
+// Puntos clave: la esquina más fuerte de cada celda de 12 px y, para repartirlos, se eligen por turnos en bloques de 64 px
+function features(g, W, H, cap) {
+  const n = W * H, b1 = blur(g, W, H, 1), sm = blur(blur(g, W, H, 2), W, H, 2), xx = new Float32Array(n), yy = new Float32Array(n), xy = new Float32Array(n);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const k = y * W + x;
+    const gx = (b1[k - W + 1] + 2 * b1[k + 1] + b1[k + W + 1] - b1[k - W - 1] - 2 * b1[k - 1] - b1[k + W - 1]) / 8;
+    const gy = (b1[k + W - 1] + 2 * b1[k + W] + b1[k + W + 1] - b1[k - W - 1] - 2 * b1[k - W] - b1[k - W + 1]) / 8;
+    xx[k] = gx * gx; yy[k] = gy * gy; xy[k] = gx * gy;
+  }
+  const a = blur(xx, W, H, 2), b = blur(yy, W, H, 2), c = blur(xy, W, H, 2), B = E.PATCH + 2, C = E.CELL, blocks = new Map();
+  for (let cy = B; cy < H - B; cy += C) for (let cx = B; cx < W - B; cx += C) {
+    let best = E.HMIN, bx = -1, by = -1;
+    for (let y = cy, ye = Math.min(cy + C, H - B); y < ye; y++) for (let x = cx, xe = Math.min(cx + C, W - B); x < xe; x++) {
+      const k = y * W + x, t = a[k] + b[k], r = a[k] * b[k] - c[k] * c[k] - .04 * t * t; if (r > best) { best = r; bx = x; by = y; }
+    }
+    if (bx < 0) continue;
+    const key = (by >> 6) * 4096 + (bx >> 6); let L = blocks.get(key); if (!L) blocks.set(key, L = []); L.push([best, bx, by]);
+  }
+  const lists = [...blocks.values()].map(L => L.sort((p, q) => q[0] - p[0])), kp = [];
+  for (let rank = 0; kp.length < cap; rank++) {
+    const layer = lists.filter(L => L.length > rank).map(L => L[rank]); if (!layer.length) break;
+    layer.sort((p, q) => q[0] - p[0]); for (const p of layer) { if (kp.length >= cap) break; kp.push(p); }
+  }
+  const N = kp.length, d = new Uint32Array(N * 8), X = new Float32Array(N), Y = new Float32Array(N);
+  kp.forEach(([, x, y], i) => {
+    X[i] = x; Y[i] = y; const o = y * W + x;
+    for (let w = 0; w < 8; w++) { let v = 0; for (let t = 0; t < 32; t++) { const p = (w * 32 + t) * 4; if (sm[o + PAIRS[p + 1] * W + PAIRS[p]] < sm[o + PAIRS[p + 3] * W + PAIRS[p + 2]]) v |= 1 << t; } d[i * 8 + w] = v >>> 0; }
+  });
+  return {n: N, x: X, y: Y, d};
+}
+function packLevels(parts) { // une los puntos de todas las escalas, en coordenadas de la imagen base
+  let n = 0; for (const p of parts) n += p.f.n;
+  const x = new Float32Array(n), y = new Float32Array(n), sc = new Float32Array(n), d = new Uint32Array(n * 8), lv = []; let o = 0;
+  for (const p of parts) {
+    const s = (p.sx + p.sy) / 2, from = o; d.set(p.f.d, from * 8);
+    for (let i = 0; i < p.f.n; i++, o++) { x[o] = p.f.x[i] / p.sx; y[o] = p.f.y[i] / p.sy; sc[o] = s; }
+    lv.push({s, from, to: o});
+  }
+  return {n, x, y, sc, d, lv};
+}
+function integ(d, W, H, alpha) { // imagen integral: 3 canales (captura) o 4 premultiplicados por la transparencia (assets)
+  const C = alpha ? 4 : 3, W1 = W + 1, I = new Uint32Array(W1 * (H + 1) * C), acc = new Float64Array(C);
+  for (let y = 0; y < H; y++) {
+    acc.fill(0); const o = (y + 1) * W1 * C, u = y * W1 * C;
+    for (let x = 0; x < W; x++) {
+      const k = (y * W + x) * 4, a = alpha ? d[k + 3] : 255;
+      if (alpha) { acc[0] += Math.round(d[k] * a / 255); acc[1] += Math.round(d[k + 1] * a / 255); acc[2] += Math.round(d[k + 2] * a / 255); acc[3] += a; }
+      else { acc[0] += d[k]; acc[1] += d[k + 1]; acc[2] += d[k + 2]; }
+      const p = o + (x + 1) * C, q = u + (x + 1) * C; for (let c = 0; c < C; c++) I[p + c] = I[q + c] + acc[c];
+    }
+  }
+  return I;
+}
+
+// --- Imagen de assets: base reducida (máx. 448 px), pirámide de escalas con sus puntos clave ---
+function assetFrom(src) {
+  const [W0, H0] = size(src), k = Math.min(1, E.BASE / Math.max(W0, H0)), W = Math.max(1, Math.round(W0 * k)), H = Math.max(1, Math.round(H0 * k));
+  const base = drawScaled(src, W0, H0, W, H), d = pixels(base, W, H), parts = [];
+  for (let l = 0; l < 30; l++) {
+    const s = E.F ** l, w = Math.round(W * s), h = Math.round(H * s);
+    if (Math.max(w, h) < 36 || Math.min(w, h) < 2 * (E.PATCH + 2) + 6) break;
+    const dd = l ? pixels(drawScaled(base, W, H, w, h), w, h) : d;
+    parts.push({f: features(grayOf(dd, w * h), w, h, E.KP_A), sx: w / W, sy: h / H});
+  }
+  const mr = modeRing(d, W, 0, 0, W, H); // fondo propio de la imagen (p. ej. producto sobre blanco): el color se juzga en el contenido
+  // parte opaca (iconos y logos con márgenes transparentes): en la captura el bloque visible es esa parte, no el lienzo entero
+  let ox0 = W, oy0 = H, ox1 = -1, oy1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 24) { if (x < ox0) ox0 = x; if (x > ox1) ox1 = x; if (y < oy0) oy0 = y; if (y > oy1) oy1 = y; }
+  const ob = ox1 >= 0 && (ox1 - ox0 + 1) * (oy1 - oy0 + 1) < .95 * W * H ? {x0: ox0, y0: oy0, x1: ox1 + 1, y1: oy1 + 1} : null;
+  let sg = 0, sg2 = 0; const gq = grayOf(d, W * H); for (let i = 0; i < gq.length; i++) { sg += gq[i]; sg2 += gq[i] * gq[i]; }
+  const flat = Math.sqrt(Math.max(0, sg2 / gq.length - (sg / gq.length) ** 2)) < 6; // imagen casi lisa: su posición exacta no se puede deducir
+  return {W, H, W0, H0, base, d, kp: packLevels(parts), I: null, bg: mr.f >= .5 && !ob ? mr.c : null, ob, flat};
+}
+const withI = []; // solo unas pocas imágenes integrales en memoria a la vez
+function ensureI(A) {
+  if (A.I) return; A.I = integ(A.d, A.W, A.H, true); withI.push(A);
+  while (withI.length > 16) withI.shift().I = null;
+}
+
+// --- Captura: resolución de trabajo, imagen integral, pirámide de puntos clave y bloques ---
+async function buildShot(img, minPx) {
+  const [W0, H0] = size(img), k = Math.min(1, E.WORK_W / W0, Math.sqrt(E.WORK_PX / (W0 * H0))), W = Math.max(1, Math.round(W0 * k)), H = Math.max(1, Math.round(H0 * k));
+  const c0 = drawScaled(img, W0, H0, W, H), d = pixels(c0, W, H), sh = {W, H, W0, H0, k, d, I: integ(d, W, H, false)}, parts = [];
+  const cap0 = Math.max(1500, Math.min(6000, Math.round(W * H / 700)));
+  for (let l = 0; l <= 8; l++) {
+    const s = E.F ** l, w = Math.round(W * s), h = Math.round(H * s); if (Math.min(w, h) < 40) break;
+    live(3, `puntos clave de la captura, escala ${l + 1}`); await tick();
+    const dd = l ? pixels(drawScaled(c0, W, H, w, h), w, h) : d, f = features(grayOf(dd, w * h), w, h, Math.max(300, Math.round(cap0 * s * s)));
+    parts.push({f, sx: w / W, sy: h / H});
+  }
+  sh.kp = packLevels(parts);
+  sh.minW = Math.max(8, minPx * k); sh.minDisp = sh.minW * .8; sh.maxDisp = 1.3 * Math.max(W, H);
+  live(3, 'bloques de la captura'); await tick();
+  const m = modeRing(d, W, 0, 0, W, H); sh.bg = m.c; sh.regions = findRegions(sh);
+  return sh;
+}
+function modeRing(d, W, x0, y0, x1, y1) { // color más frecuente del borde de un rectángulo
+  const cnt = new Map(); let best = 0, bc = [255, 255, 255], n = 0;
+  const add = (x, y) => { const i = (y * W + x) * 4, key = (d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | (d[i + 2] >> 3), v = (cnt.get(key) || 0) + 1; n++; cnt.set(key, v); if (v > best) { best = v; bc = [d[i], d[i + 1], d[i + 2]]; } };
+  for (let x = x0; x < x1; x++) { add(x, y0); add(x, y1 - 1); } for (let y = y0; y < y1; y++) { add(x0, y); add(x1 - 1, y); }
+  return {c: bc, f: best / n};
+}
+function blobs(sh, R, bg, minW, tight) { // grupos de píxeles distintos del fondo (celdas de 3 px, unidos a menos de ~6 px; tight: solo contiguos)
+  const {d, W} = sh, G = 3, gw = Math.ceil((R.x1 - R.x0) / G), gh = Math.ceil((R.y1 - R.y0) / G), m = new Uint8Array(gw * gh), dl = new Uint8Array(gw * gh);
+  for (let y = R.y0; y < R.y1; y++) for (let x = R.x0; x < R.x1; x++) { const i = (y * W + x) * 4; if (Math.max(Math.abs(d[i] - bg[0]), Math.abs(d[i + 1] - bg[1]), Math.abs(d[i + 2] - bg[2])) > 20) m[((y - R.y0) / G | 0) * gw + ((x - R.x0) / G | 0)] = 1; }
+  if (tight) dl.set(m); else for (let cy = 0; cy < gh; cy++) for (let cx = 0; cx < gw; cx++) if (m[cy * gw + cx]) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = cx + dx, ny = cy + dy; if (nx >= 0 && ny >= 0 && nx < gw && ny < gh) dl[ny * gw + nx] = 1; }
+  const seen = new Uint8Array(gw * gh), st = new Int32Array(gw * gh), out = [];
+  for (let s0 = 0; s0 < dl.length; s0++) {
+    if (!dl[s0] || seen[s0]) continue;
+    let e = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; st[e++] = s0; seen[s0] = 1;
+    while (e) { const p = st[--e], cx = p % gw, cy = p / gw | 0; if (m[p]) { if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy; }
+      if (cx > 0 && dl[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; st[e++] = p - 1; } if (cx < gw - 1 && dl[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; st[e++] = p + 1; }
+      if (cy > 0 && dl[p - gw] && !seen[p - gw]) { seen[p - gw] = 1; st[e++] = p - gw; } if (cy < gh - 1 && dl[p + gw] && !seen[p + gw]) { seen[p + gw] = 1; st[e++] = p + gw; } }
+    if (x1 < 0) continue;
+    const b = {x0: R.x0 + x0 * G, y0: R.y0 + y0 * G, x1: Math.min(R.x1, R.x0 + (x1 + 1) * G), y1: Math.min(R.y1, R.y0 + (y1 + 1) * G)};
+    if (b.x1 - b.x0 >= minW && b.y1 - b.y0 >= minW) out.push(b);
+  }
+  return out;
+}
+function findRegions(sh) { // bloques sobre el fondo y, dentro de tarjetas de otro color, los bloques interiores
+  const out = blobs(sh, {x0: 0, y0: 0, x1: sh.W, y1: sh.H}, sh.bg, sh.minW), more = [];
+  for (const b of out) if (b.x1 - b.x0 >= 2 * sh.minW && b.y1 - b.y0 >= 2 * sh.minW) {
+    const lb = modeRing(sh.d, sh.W, b.x0, b.y0, b.x1, b.y1);
+    if (lb.f >= .5 && Math.max(...lb.c.map((v, i) => Math.abs(v - sh.bg[i]))) > 20) more.push(...blobs(sh, {x0: b.x0 + 3, y0: b.y0 + 3, x1: b.x1 - 3, y1: b.y1 - 3}, lb.c, sh.minW));
+  }
+  // además, los bloques sin unir lo que está a pocos píxeles (una imagen con su texto justo debajo, a escala pequeña)
+  for (const b of out) if (b.x1 - b.x0 >= 2 * sh.minW || b.y1 - b.y0 >= 2 * sh.minW) more.push(...blobs(sh, b, sh.bg, sh.minW, true));
+  const all = [...out]; for (const b of more) if (!all.some(o => iou(o, b) > .9)) all.push(b);
+  return all;
+}
+
+// --- Coincidencias de puntos clave entre una imagen y la captura (prueba de proporción con el segundo mejor, que debe estar en otro sitio) ---
+async function matchAsset(A) {
+  const K = SH.kp, ad = A.kp.d, sd = K.d, out = [], D = Math.max(A.W, A.H);
+  for (let i = 0; i < A.kp.n; i++) {
+    if ((i & 63) === 63) await tick();
+    const o = i * 8, a0 = ad[o], a1 = ad[o + 1], a2 = ad[o + 2], a3 = ad[o + 3], a4 = ad[o + 4], a5 = ad[o + 5], a6 = ad[o + 6], a7 = ad[o + 7], sa = A.kp.sc[i];
+    let b1 = 999, b2 = 999, j1 = -1;
+    for (const L of K.lv) {
+      const m = sa / L.s; if (m * D < SH.minDisp || m * D > SH.maxDisp) continue;
+      for (let j = L.from; j < L.to; j++) {
+        const q = j * 8; let x = a0 ^ sd[q], v = POP[x & 65535] + POP[x >>> 16];
+        x = a1 ^ sd[q + 1]; v += POP[x & 65535] + POP[x >>> 16]; x = a2 ^ sd[q + 2]; v += POP[x & 65535] + POP[x >>> 16]; x = a3 ^ sd[q + 3]; v += POP[x & 65535] + POP[x >>> 16];
+        if (v >= b2) continue;
+        x = a4 ^ sd[q + 4]; v += POP[x & 65535] + POP[x >>> 16]; x = a5 ^ sd[q + 5]; v += POP[x & 65535] + POP[x >>> 16]; x = a6 ^ sd[q + 6]; v += POP[x & 65535] + POP[x >>> 16]; x = a7 ^ sd[q + 7]; v += POP[x & 65535] + POP[x >>> 16];
+        if (v >= b2) continue;
+        const far = j1 < 0 || (K.x[j] - K.x[j1]) ** 2 + (K.y[j] - K.y[j1]) ** 2 > 36;
+        if (v < b1) { if (far && j1 >= 0) b2 = b1; b1 = v; j1 = j; } else if (far) b2 = v;
+      }
+    }
+    if (j1 >= 0 && b1 <= 64 && b1 < .8 * b2) out.push({xa: A.kp.x[i], ya: A.kp.y[i], xs: K.x[j1], ys: K.y[j1], m: sa / K.sc[j1]});
+  }
+  return out;
+}
+const median = a => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+function houghHyps(A, M) { // votación de escala y desplazamiento -> hipótesis ajustadas por mínimos cuadrados
+  if (M.length < 3) return [];
+  const D = Math.max(A.W, A.H), bins = new Map();
+  M.forEach((p, k) => {
+    p.tx = p.xs - p.m * p.xa; p.ty = p.ys - p.m * p.ya;
+    const b0 = Math.floor(Math.log2(p.m) * 4 - .5);
+    for (let b = b0; b <= b0 + 1; b++) {
+      const Bt = Math.max(4, .15 * 2 ** (b / 4) * D), x0 = Math.floor(p.tx / Bt - .5), y0 = Math.floor(p.ty / Bt - .5);
+      for (let bx = x0; bx <= x0 + 1; bx++) for (let by = y0; by <= y0 + 1; by++) { const key = b + ':' + bx + ':' + by; let L = bins.get(key); if (!L) bins.set(key, L = []); L.push(k); }
+    }
+  });
+  const top = [...bins.values()].filter(L => L.length >= 3).sort((p, q) => q.length - p.length).slice(0, 16), out = [];
+  for (const L of top) {
+    const h = fitHyp(A, M, L.map(k => M[k])); if (!h) continue;
+    const cx = h.tx + h.s * A.W / 2, cy = h.ty + h.s * A.H / 2;
+    if (out.some(o => Math.abs(Math.log(o.s / h.s)) < .1 && Math.hypot(o.tx + o.s * A.W / 2 - cx, o.ty + o.s * A.H / 2 - cy) < .15 * h.s * D)) continue;
+    out.push(h); if (out.length >= 6) break;
+  }
+  return out;
+}
+function fitHyp(A, M, seed) {
+  const D = Math.max(A.W, A.H);
+  let s = median(seed.map(p => p.m)), tx = median(seed.map(p => p.xs - s * p.xa)), ty = median(seed.map(p => p.ys - s * p.ya)), inl = seed;
+  for (let it = 0; it < 4; it++) {
+    const tol = Math.max(3, (it ? .03 : .06) * s * D);
+    inl = M.filter(p => Math.abs(Math.log2(p.m / s)) < .45 && Math.abs(p.xs - s * p.xa - tx) < tol && Math.abs(p.ys - s * p.ya - ty) < tol);
+    if (inl.length < 3) return null;
+    const n = inl.length; let ax = 0, ay = 0, bx = 0, by = 0; for (const p of inl) { ax += p.xa; ay += p.ya; bx += p.xs; by += p.ys; } ax /= n; ay /= n; bx /= n; by /= n;
+    let va = 0, cv = 0; for (const p of inl) { const dx = p.xa - ax, dy = p.ya - ay; va += dx * dx + dy * dy; cv += dx * (p.xs - bx) + dy * (p.ys - by); }
+    if (va / n > (.05 * D) ** 2) { const s2 = cv / va; if (s2 > 0 && Math.abs(Math.log(s2 / s)) < .3) s = s2; } else s = median(inl.map(p => p.m));
+    tx = bx - s * ax; ty = by - s * ay;
+  }
+  const uniq = new Set(inl.map(p => Math.round(p.xs) + ',' + Math.round(p.ys))).size;
+  return uniq >= 3 ? {s, tx, ty, n: uniq} : null;
+}
+function regionHyps(A, R) { // la imagen rellenando el bloque (recorte centrado o pegado a un lado) o encajada dentro
+  const rw = R.x1 - R.x0, rh = R.y1 - R.y0, out = [];
+  // marco = el lienzo entero y, si tiene márgenes transparentes, su parte opaca
+  for (const o of A.ob ? [{x0: 0, y0: 0, x1: A.W, y1: A.H}, A.ob] : [{x0: 0, y0: 0, x1: A.W, y1: A.H}]) {
+    const fw = o.x1 - o.x0, fh = o.y1 - o.y0, sc = Math.max(rw / fw, rh / fh), sn = Math.min(rw / fw, rh / fh), ox = fw * sc - rw, oy = fh * sc - rh;
+    for (const u of (ox > 1 || oy > 1) ? [0, .5, 1] : [.5]) out.push({s: sc, tx: R.x0 - (ox > 1 ? u * ox : ox / 2) - o.x0 * sc, ty: R.y0 - (oy > 1 ? u * oy : oy / 2) - o.y0 * sc});
+    if ((sc - sn) / sc > .02) out.push({s: sn, tx: R.x0 + (rw - fw * sn) / 2 - o.x0 * sn, ty: R.y0 + (rh - fh * sn) / 2 - o.y0 * sn});
+  }
+  return out;
+}
+
+// --- Verificación celda a celda: color medio de cada celda en la captura frente al de la imagen colocada con la transformación T ---
+const mapped = (A, T) => ({x0: T.tx, y0: T.ty, x1: T.tx + A.W * T.s, y1: T.ty + A.H * T.s});
+const dims = (w, h, g) => w >= h ? [g, Math.max(2, Math.round(g * h / w))] : [Math.max(2, Math.round(g * w / h)), g];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function cells(A, T, R, nx, ny) {
+  const n = nx * ny, va = new Uint8Array(n), col = new Float32Array(n * 6), IS = SH.I, SW = SH.W, SHH = SH.H, W1 = SW + 1, IA = A.I, AW = A.W, AH = A.H, A1 = AW + 1;
+  const cw = (R.x1 - R.x0) / nx, ch = (R.y1 - R.y0) / ny, s = T.s;
+  // imagen con transparencia (icono, logo): se compone sobre el fondo real que la rodea en la captura y se comparan todas las celdas,
+  // así cuenta la forma y no solo el color
+  let bgl = null;
+  if (A.ob) { const M = mapped(A, T), x0 = clamp(Math.floor(M.x0) - 2, 0, SW - 2), y0 = clamp(Math.floor(M.y0) - 2, 0, SHH - 2), x1 = clamp(Math.ceil(M.x1) + 2, x0 + 2, SW), y1 = clamp(Math.ceil(M.y1) + 2, y0 + 2, SHH); bgl = modeRing(SH.d, SW, x0, y0, x1, y1).c; }
+  for (let j = 0; j < ny; j++) {
+    const y0 = R.y0 + j * ch, y1 = y0 + ch; if (y0 < -.5 || y1 > SHH + .5) continue;
+    const ay0 = (y0 - T.ty) / s, ay1 = (y1 - T.ty) / s; if (ay0 < -.5 || ay1 > AH + .5) continue;
+    const sy0 = clamp(Math.round(y0), 0, SHH - 1), sy1 = clamp(Math.round(y1), sy0 + 1, SHH), by0 = clamp(Math.round(ay0), 0, AH - 1), by1 = clamp(Math.round(ay1), by0 + 1, AH);
+    for (let i = 0; i < nx; i++) {
+      const x0 = R.x0 + i * cw, x1 = x0 + cw; if (x0 < -.5 || x1 > SW + .5) continue;
+      const ax0 = (x0 - T.tx) / s, ax1 = (x1 - T.tx) / s; if (ax0 < -.5 || ax1 > AW + .5) continue;
+      const sx0 = clamp(Math.round(x0), 0, SW - 1), sx1 = clamp(Math.round(x1), sx0 + 1, SW), bx0 = clamp(Math.round(ax0), 0, AW - 1), bx1 = clamp(Math.round(ax1), bx0 + 1, AW);
+      const q00 = (by0 * A1 + bx0) * 4, q01 = (by0 * A1 + bx1) * 4, q10 = (by1 * A1 + bx0) * 4, q11 = (by1 * A1 + bx1) * 4;
+      const al = IA[q11 + 3] - IA[q01 + 3] - IA[q10 + 3] + IA[q00 + 3], aa = 255 * (bx1 - bx0) * (by1 - by0);
+      if (!bgl && al < .85 * aa) continue; // zona transparente sin fondo conocido: no cuenta
+      const p00 = (sy0 * W1 + sx0) * 3, p01 = (sy0 * W1 + sx1) * 3, p10 = (sy1 * W1 + sx0) * 3, p11 = (sy1 * W1 + sx1) * 3, na = (sx1 - sx0) * (sy1 - sy0), k = j * nx + i, o = k * 6;
+      va[k] = 1;
+      for (let c = 0; c < 3; c++) {
+        const pm = IA[q11 + c] - IA[q01 + c] - IA[q10 + c] + IA[q00 + c];
+        col[o + c] = bgl ? (pm + (aa - al) * bgl[c] / 255) * 255 / aa : pm * 255 / al;
+        col[o + 3 + c] = (IS[p11 + c] - IS[p01 + c] - IS[p10 + c] + IS[p00 + c]) / na;
+      }
+    }
+  }
+  // diferencia de color por celda, tolerando un desvío global pequeño (perfil de color de la captura), como máximo ±16 por canal
+  const off = [0, 0, 0], ga = new Float32Array(n), gs = new Float32Array(n), df = new Float32Array(n), ct = new Uint8Array(n), bg = A.bg; let nv = 0;
+  for (let k = 0; k < n; k++) if (va[k]) nv++;
+  if (nv) for (let c = 0; c < 3; c++) { const t = []; for (let k = 0; k < n; k++) if (va[k]) t.push(col[k * 6 + 3 + c] - col[k * 6 + c]); off[c] = clamp(median(t), -E.MAXOFF, E.MAXOFF); }
+  for (let k = 0; k < n; k++) if (va[k]) {
+    const o = k * 6; df[k] = (Math.abs(col[o] + off[0] - col[o + 3]) + Math.abs(col[o + 1] + off[1] - col[o + 4]) + Math.abs(col[o + 2] + off[2] - col[o + 5])) / 3;
+    ga[k] = .299 * col[o] + .587 * col[o + 1] + .114 * col[o + 2]; gs[k] = .299 * col[o + 3] + .587 * col[o + 4] + .114 * col[o + 5];
+    // con transparencia: celda con contenido si la imagen o la captura se distinguen del fondo (una forma distinta del mismo color cuenta como fallo)
+    if (bgl) ct[k] = Math.max(Math.abs(col[o] - bgl[0]), Math.abs(col[o + 1] - bgl[1]), Math.abs(col[o + 2] - bgl[2]), Math.abs(col[o + 3] - bgl[0]), Math.abs(col[o + 4] - bgl[1]), Math.abs(col[o + 5] - bgl[2])) > 20 ? 1 : 0; else
+    ct[k] = !bg || Math.max(Math.abs(col[o] - bg[0]), Math.abs(col[o + 1] - bg[1]), Math.abs(col[o + 2] - bg[2])) > 20 ? 1 : 0; // celda con contenido propio
+  }
+  let cta = 0; if (bgl) for (let k = 0; k < n; k++) if (va[k] && Math.max(Math.abs(col[k * 6] - bgl[0]), Math.abs(col[k * 6 + 1] - bgl[1]), Math.abs(col[k * 6 + 2] - bgl[2])) > 20) cta++;
+  return {nx, ny, n, nv, va, ga, gs, df, ct, col, R, cw, ch, cta, bgl, off};
+}
+function corr(c, use) { // correlación de grises entre la imagen y la captura
+  let n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+  for (let k = 0; k < c.n; k++) if (use[k]) { const u = c.ga[k], v = c.gs[k]; n++; sa += u; sb += v; saa += u * u; sbb += v * v; sab += u * v; }
+  if (n < 4) return {r: 0, sda: 0, sdb: 0, n};
+  const va = saa / n - (sa / n) ** 2, vb = sbb / n - (sb / n) ** 2;
+  return {r: va > 1e-6 && vb > 1e-6 ? (sab / n - sa * sb / n / n) / Math.sqrt(va * vb) : 0, sda: Math.sqrt(Math.max(0, va)), sdb: Math.sqrt(Math.max(0, vb)), n, ma: sa / n, mb: sb / n};
+}
+function soft(c) { // nota continua para afinar la posición
+  if (c.nv < 8) return 0;
+  let t = 0; for (let k = 0; k < c.n; k++) if (c.va[k]) t += Math.max(0, 1 - c.df[k] / 45);
+  const q = corr(c, c.va), col = t / c.nv;
+  return (q.sda < 4 ? .85 * col : .5 * col + .5 * Math.max(0, q.r)) * (.8 + .2 * c.nv / c.n);
+}
+const softAt = (A, T, g) => { const M = mapped(A, T), [nx, ny] = dims(M.x1 - M.x0, M.y1 - M.y0, g); return soft(cells(A, T, M, nx, ny)); };
+// Búsqueda local de posición y escala, con pasos cada vez más finos. Si solo se ve una parte de la imagen (recorte con zoom,
+// marco pequeño), se afina sobre esa parte: lo que queda fuera del marco es ruido que desviaría la búsqueda
+function refine(A, h, fine) {
+  const D = Math.max(A.W, A.H); let T = {s: h.s, tx: h.tx, ty: h.ty}, zone = null;
+  { const M = mapped(A, T), [nx, ny] = dims(M.x1 - M.x0, M.y1 - M.y0, 28), v = visible(cells(A, T, M, nx, ny));
+    const mw = Math.min(SH.W, M.x1) - Math.max(0, M.x0), mh = Math.min(SH.H, M.y1) - Math.max(0, M.y0);
+    if (v && mw > 0 && mh > 0 && (v.x1 - v.x0) * (v.y1 - v.y0) < .8 * mw * mh) zone = v; }
+  const at = (T, g) => { if (!zone) return softAt(A, T, g); const [nx, ny] = dims(zone.x1 - zone.x0, zone.y1 - zone.y0, g); return soft(cells(A, T, zone, nx, ny)); };
+  let g = 16, best = at(T, g), st = Math.max(.75, (fine ? .01 : .03) * T.s * D), ss = fine ? .015 : .04;
+  for (let lev = 0; lev < 5; lev++) {
+    if (lev === 3) { g = 28; best = at(T, g); }
+    for (let rep = 0; rep < 8; rep++) {
+      const cx = T.tx + T.s * A.W / 2, cy = T.ty + T.s * A.H / 2, cand = [{...T, tx: T.tx + st}, {...T, tx: T.tx - st}, {...T, ty: T.ty + st}, {...T, ty: T.ty - st}];
+      for (const f of [1 + ss, 1 / (1 + ss)]) { const s2 = T.s * f; cand.push({s: s2, tx: cx - s2 * A.W / 2, ty: cy - s2 * A.H / 2}); }
+      let imp = false; for (const c of cand) { const v = at(c, g); if (v > best + 1e-4) { best = v; T = c; imp = true; } }
+      if (!imp) break;
+    }
+    st /= 2; ss /= 2;
+  }
+  return T;
+}
+// Zona que coincide: el mayor rectángulo de celdas en el que al menos el 80 % de las celdas comparables tiene el mismo color
+// (admite una insignia o un texto pequeño dentro; lo que Figma recorta o lo que hay alrededor queda fuera)
+function visible(c) {
+  const {nx, ny} = c, W1 = nx + 1, G = new Int32Array(W1 * (ny + 1)), V = new Int32Array(W1 * (ny + 1));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const k = j * nx + i, o = (j + 1) * W1 + i + 1, v = c.va[k] ? 1 : 0, g = v && c.df[k] <= E.GOOD ? 1 : 0;
+    V[o] = V[o - 1] + V[o - W1] - V[o - W1 - 1] + v; G[o] = G[o - 1] + G[o - W1] - G[o - W1 - 1] + g;
+  }
+  const sum = (A, i0, j0, i1, j1) => A[(j1 + 1) * W1 + i1 + 1] - A[j0 * W1 + i1 + 1] - A[(j1 + 1) * W1 + i0] + A[j0 * W1 + i0];
+  let ba = 3, best = null;
+  for (let j0 = 0; j0 < ny; j0++) for (let j1 = j0 + 1; j1 < ny; j1++) {
+    const h = j1 - j0 + 1; if (h * nx <= ba) continue;
+    for (let i0 = 0; i0 < nx; i0++) for (let i1 = nx - 1; i1 > i0; i1--) {
+      const a = (i1 - i0 + 1) * h; if (a <= ba) break;
+      const v = sum(V, i0, j0, i1, j1); if (v < .5 * a) continue;
+      if (sum(G, i0, j0, i1, j1) >= .8 * v) { ba = a; best = [i0, j0, i1, j1]; break; }
+    }
+  }
+  if (!best) return null;
+  const [i0, j0, i1, j1] = best;
+  return {x0: Math.max(0, c.R.x0 + i0 * c.cw), y0: Math.max(0, c.R.y0 + j0 * c.ch), x1: Math.min(SH.W, c.R.x0 + (i1 + 1) * c.cw), y1: Math.min(SH.H, c.R.y0 + (j1 + 1) * c.ch)};
+}
+// Evidencia independiente: puntos clave de la imagen que caen dentro del recuadro con la misma transformación
+// (solo cuentan las escalas que tienen equivalente en la captura) y fracción de la imagen que se ve
+function evidence(A, M, p) {
+  const T = p.T, b = p.box, tol = Math.max(3, .03 * T.s * Math.max(A.W, A.H)); let inl = 0, kin = 0;
+  for (const q of M) { const x = T.s * q.xa + T.tx, y = T.s * q.ya + T.ty; if (Math.abs(q.xs - x) < tol && Math.abs(q.ys - y) < tol && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) inl++; }
+  for (let i = 0; i < A.kp.n; i++) {
+    const sa = A.kp.sc[i]; if (sa > T.s * 1.1 || sa < T.s * E.F ** 8.5) continue;
+    const x = T.s * A.kp.x[i] + T.tx, y = T.s * A.kp.y[i] + T.ty; if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) kin++;
+  }
+  const afrac = (b.x1 - b.x0) * (b.y1 - b.y0) / (A.W * A.H * T.s * T.s);
+  const ok = afrac >= .08 && ((inl >= 4 && inl >= .04 * kin) || (afrac >= .6 && kin < 25) || (afrac >= .85 && p.ncc >= .9 && p.fg >= .75)); // imagen entera visible con la misma forma
+  return {inl, kin, afrac, ev: ok};
+}
+// Nota final de una colocación: zona visible, recortada 2 px por borde (en píxeles de la captura), comparada celda a celda.
+// Mezcla la fracción de celdas del mismo color y la correlación de estructura (descartando el 15 % de celdas más distintas: textos encima)
+// Ajuste fino de cada borde de la zona visible, en franjas de ~2 px: se amplía mientras la franja exterior coincide
+// y, si no, se recorta como mucho una celda mientras la franja interior no coincide
+function edges(A, T, vis, cw, ch) {
+  const st = Math.max(1, 2 * SH.k), r = {...vis};
+  const ok = R => {
+    const w = R.x1 - R.x0, h = R.y1 - R.y0; if (w < .5 || h < .5) return false;
+    const [nx, ny] = w >= h ? [Math.max(2, Math.min(24, Math.round(w / 4))), 1] : [1, Math.max(2, Math.min(24, Math.round(h / 4)))], c = cells(A, T, R, nx, ny);
+    if (c.nv < .5 * c.n) return false; let g = 0; for (let k = 0; k < c.n; k++) if (c.va[k] && c.df[k] <= E.GOOD) g++; return g >= .5 * c.nv;
+  };
+  const side = (get, set, strip, out, grow, shrink) => { // out: +1 si "hacia fuera" aumenta la coordenada
+    const p0 = get(); let p = p0;
+    if (!ok(strip(p - out * st, p))) { while (Math.abs(p - p0) < shrink && !ok(strip(p - out * st, p))) p -= out * st; } // la franja interior no coincide: se recorta
+    else while (Math.abs(p - p0) < grow && ok(strip(p, p + out * st))) p += out * st;                               // coincide: se amplía mientras siga coincidiendo
+    set(p);
+  };
+  const S2 = (a, b) => [Math.min(a, b), Math.max(a, b)], qw = .3 * (r.x1 - r.x0), qh = .3 * (r.y1 - r.y0);
+  side(() => r.x0, v => r.x0 = Math.max(0, v), (a, b) => { const [u, w] = S2(a, b); return {x0: u, x1: w, y0: r.y0, y1: r.y1}; }, -1, cw, qw);
+  side(() => r.x1, v => r.x1 = Math.min(SH.W, v), (a, b) => { const [u, w] = S2(a, b); return {x0: u, x1: w, y0: r.y0, y1: r.y1}; }, 1, cw, qw);
+  side(() => r.y0, v => r.y0 = Math.max(0, v), (a, b) => { const [u, w] = S2(a, b); return {x0: r.x0, x1: r.x1, y0: u, y1: w}; }, -1, ch, qh);
+  side(() => r.y1, v => r.y1 = Math.min(SH.H, v), (a, b) => { const [u, w] = S2(a, b); return {x0: r.x0, x1: r.x1, y0: u, y1: w}; }, 1, ch, qh);
+  return r.x1 - r.x0 > 4 && r.y1 - r.y0 > 4 ? r : vis;
+}
+// Lo que queda fuera de la zona visible ¿es otra cosa (recorte de Figma, lo que hay alrededor) o la misma imagen con otro color?
+// Si fuera de la zona la forma sigue coincidiendo pero el color no se explica con un oscurecimiento o tinte común a los tres canales
+// (lo que hace una capa semitransparente encima), es una variante recoloreada: la coincidencia parcial no vale
+function recolored(c0, vis) {
+  const out = [];
+  for (let j = 0; j < c0.ny; j++) for (let i = 0; i < c0.nx; i++) {
+    const k = j * c0.nx + i; if (!c0.va[k] || !c0.ct[k]) continue;
+    const x = c0.R.x0 + (i + .5) * c0.cw, y = c0.R.y0 + (j + .5) * c0.ch; if (x < vis.x0 || x > vis.x1 || y < vis.y0 || y > vis.y1) out.push(k);
+  }
+  if (out.length < 12) return false;
+  const use = new Uint8Array(c0.n); out.forEach(k => use[k] = 1);
+  if (corr(c0, use).r < .6) return false; // fuera de la zona hay otra cosa: recorte normal
+  const m = [0, 0, 0, 0, 0, 0]; for (const k of out) for (let c = 0; c < 6; c++) m[c] += c0.col[k * 6 + c] / out.length;
+  let num = 0, den = 0; for (const k of out) for (let c = 0; c < 3; c++) { const a = c0.col[k * 6 + c] - m[c], s = c0.col[k * 6 + 3 + c] - m[3 + c]; num += a * s; den += a * a; }
+  const g = den > 0 ? num / den : 0; let res = 0;
+  for (const k of out) for (let c = 0; c < 3; c++) res += Math.abs(c0.col[k * 6 + 3 + c] - m[3 + c] - g * (c0.col[k * 6 + c] - m[c]));
+  return g <= 0 || res / (out.length * 3) > 14;
+}
+function final(A, T, fixed) {
+  let vis = fixed, rec = false;
+  if (!vis) { const M = mapped(A, T), [nx, ny] = dims(M.x1 - M.x0, M.y1 - M.y0, 28), c0 = cells(A, T, M, nx, ny); vis = visible(c0); if (!vis) return null; vis = edges(A, T, vis, c0.cw, c0.ch); rec = recolored(c0, vis); }
+  const ins = 2 * SH.k, R = {x0: vis.x0 + ins, y0: vis.y0 + ins, x1: vis.x1 - ins, y1: vis.y1 - ins}, w = R.x1 - R.x0, h = R.y1 - R.y0;
+  if (w < 6 || h < 6) return null;
+  const [nx, ny] = dims(w, h, Math.max(6, Math.min(32, Math.floor(Math.max(w, h) / 2)))), c = cells(A, T, R, nx, ny);
+  if (c.nv < 12 || c.nv < .5 * c.n) return null;
+  if (c.bgl && c.cta < Math.max(6, .15 * c.nv)) return null; // icono del mismo color que el fondo: no se distingue, no hay coincidencia
+  // color: fracción de celdas del mismo color, contando solo las celdas con contenido propio de la imagen (no su fondo liso)
+  let good = 0, nc = 0, gc = 0; for (let k = 0; k < c.n; k++) if (c.va[k]) { const g = c.df[k] <= E.GOOD; if (g) good++; if (c.ct[k]) { nc++; if (g) gc++; } }
+  const fg = nc >= .2 * c.nv && nc >= 6 ? gc / nc : good / c.nv, q = corr(c, c.va); let r = 0;
+  if (q.sda >= 4 && q.sdb >= 1) {
+    const idx = []; for (let k = 0; k < c.n; k++) if (c.va[k]) idx.push([Math.abs((c.ga[k] - q.ma) / q.sda - (c.gs[k] - q.mb) / q.sdb), k]);
+    idx.sort((p, z) => p[0] - z[0]); const use = new Uint8Array(c.n); idx.slice(0, Math.ceil(idx.length * .85)).forEach(([, k]) => use[k] = 1);
+    r = Math.max(0, corr(c, use).r);
+    r *= Math.min(1, Math.min(q.sda, q.sdb) / Math.max(q.sda, q.sdb) / .5); // contraste muy distinto (zona casi lisa frente a imagen con relieve): la forma no cuenta igual
+  }
+  const flat = q.sda < 4, M = mapped(A, T), mw = Math.min(SH.W, M.x1) - Math.max(0, M.x0), mh = Math.min(SH.H, M.y1) - Math.max(0, M.y0);
+  const cov = mw > 0 && mh > 0 ? (vis.x1 - vis.x0) * (vis.y1 - vis.y0) / (mw * mh) : 0;
+  // el color pesa más (separa variantes de color de un mismo producto); sin estructura parecida (correlación < 0,75) la nota se reduce:
+  // evita que un trozo pequeño de otra imagen coincida por casualidad
+  // y con menos del 70 % de color coincidente tampoco basta una estructura idéntica (misma forma, otro color)
+  // imagen lisa: solo queda el color medio, que se compara sin la corrección de desvío global (dos tonos parecidos no son el mismo)
+  let md = 0; if (flat) { for (let k = 0; k < c.n; k++) if (c.va[k]) { const o = k * 6; md += (Math.abs(c.col[o] - c.col[o + 3]) + Math.abs(c.col[o + 1] - c.col[o + 4]) + Math.abs(c.col[o + 2] - c.col[o + 5])) / 3; } md /= c.nv; }
+  // precisión: diferencia media de color del 80 % de celdas más parecidas (una coincidencia exacta da 2-5; una imagen solo parecida, bastante más)
+  const dl = []; for (let k = 0; k < c.n; k++) if (c.va[k]) dl.push(c.df[k]); dl.sort((a, b) => a - b);
+  let tm = 0; const nk = Math.max(1, Math.ceil(dl.length * .8)); for (let i = 0; i < nk; i++) tm += dl[i]; tm /= nk;
+  tm += .5 * (Math.abs(c.off[0]) + Math.abs(c.off[1]) + Math.abs(c.off[2])) / 3; // el desvío global de color que se ha tolerado también cuenta
+  const prec = 1 - clamp((tm - 5) / 40, 0, .4);
+  let score = flat ? .95 * fg * Math.max(0, 1 - md / 24) : prec *(.65 * fg + .35 * r) * Math.min(1, r / .75) * Math.min(1, fg / .7); if (cov < .25) score *= .85;
+  if (rec) score *= .6;
+  return {score, box: vis, fg, ncc: r, flat, cov, rec, tm};
+}
+const iou = (a, b) => { const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0); if (w <= 0 || h <= 0) return 0; const i = w * h; return i / ((a.x1 - a.x0) * (a.y1 - a.y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - i); };
+const ovMin = (a, b) => { const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0); return w <= 0 || h <= 0 ? 0 : w * h / Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0)); };
+
+// Capa encima de la imagen (degradado oscuro, texto, botón): la zona de color idéntico es solo una parte, pero el bloque de la captura
+// que contiene el recuadro está cubierto por la imagen y, por trozos, sigue teniendo su misma forma (con otro brillo) → el recuadro es el bloque
+function overlayGrow(A, T, box) {
+  const ar = b => (b.x1 - b.x0) * (b.y1 - b.y0), Mb = mapped(A, T);
+  const inter = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  // imagen lisa: cualquier colocación vale lo mismo, así que se prueba la imagen cubriendo el bloque entero
+  const R = SH.regions.filter(R => ovMin(R, box) >= .9 && ar(R) > 1.12 * ar(box) && (A.flat || inter(R, Mb) >= .97 * ar(R))).sort((p, q) => ar(q) - ar(p))[0];
+  if (!R) return null;
+  if (A.flat && inter(R, Mb) < .97 * ar(R)) T = regionHyps(A, R)[0];
+  const [nx, ny] = dims(R.x1 - R.x0, R.y1 - R.y0, 36), c = cells(A, T, R, nx, ny); if (c.nv < .9 * c.n) return null;
+  let ok = 0, tot = 0;
+  for (let j = 0; j + 3 <= ny; j += 3) for (let i = 0; i + 3 <= nx; i += 3) {
+    const use = new Uint8Array(c.n); let inside = 0;
+    for (let y = j; y < j + 3; y++) for (let x = i; x < i + 3; x++) { const k = y * nx + x; use[k] = c.va[k]; const cx = R.x0 + (x + .5) * c.cw, cy = R.y0 + (y + .5) * c.ch; if (cx > box.x0 && cx < box.x1 && cy > box.y0 && cy < box.y1) inside++; }
+    if (inside > 4) continue; // solo los trozos fuera de la zona ya aceptada
+    const q = corr(c, use); if (q.n < 6) continue; tot++;
+    if (A.flat) { // imagen lisa: el trozo vale si la mayoría de sus celdas tienen el mismo tono (más oscuro o más claro por la capa encima)
+      let g = 0, v = 0; for (let k = 0; k < c.n; k++) if (use[k]) { const o = k * 6, sa = c.col[o] + c.col[o + 1] + c.col[o + 2] + 1, ss = c.col[o + 3] + c.col[o + 4] + c.col[o + 5] + 1; v++;
+        if (Math.max(Math.abs(c.col[o] / sa - c.col[o + 3] / ss), Math.abs(c.col[o + 1] / sa - c.col[o + 4] / ss), Math.abs(c.col[o + 2] / sa - c.col[o + 5] / ss)) < .06) g++; }
+      if (g >= .5 * v) ok++;
+    } else if (q.sda < 3) { if (q.sdb < 8) ok++; } else if (q.r >= .6) ok++;
+  }
+  return tot >= 4 && ok >= (A.flat ? .5 : .65) * tot ? {...R} : null;
+}
+
+// Búsqueda completa de una imagen de assets en la captura
+async function searchAsset(A) {
+  ensureI(A);
+  const M = await matchAsset(A), H1 = houghHyps(A, M), H2 = [];
+  // nota rápida del bloque entero y de su centro (un marco redondo o con esquinas redondeadas deja fondo en las esquinas)
+  for (const R of SH.regions) { const iw = .15 * (R.x1 - R.x0), ih = .15 * (R.y1 - R.y0), Z = {x0: R.x0 + iw, y0: R.y0 + ih, x1: R.x1 - iw, y1: R.y1 - ih}, [zx, zy] = dims(Z.x1 - Z.x0, Z.y1 - Z.y0, 10);
+    for (const h of regionHyps(A, R)) { const v = Math.max(softAt(A, h, 12), soft(cells(A, h, Z, zx, zy))); if (v >= .4) H2.push({...h, v}); } }
+  H2.sort((p, q) => q.v - p.v);
+  const hyps = [...H1.map(h => ({...h, src: 'pk'})), ...H2.slice(0, 5).map(h => ({...h, src: 'reg'}))], P = [];
+  for (const h of hyps) {
+    await tick();
+    // se puntúa la hipótesis tal cual y afinada, y se queda la mejor (el afinado nunca empeora el resultado)
+    const T0 = {s: h.s, tx: h.tx, ty: h.ty}, T1 = refine(A, h, h.src === 'pk'), f0 = final(A, T0), f1 = final(A, T1);
+    let [f, T] = f1 && (!f0 || f1.score >= f0.score) ? [f1, T1] : [f0, T0];
+    if (!f) continue;
+    // si el recuadro invade un hueco o una imagen vecina, se ajusta al bloque de la captura que lo contiene casi entero
+    const ar = b => (b.x1 - b.x0) * (b.y1 - b.y0), inter = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    const reg = SH.regions.reduce((m, R) => inter(R, f.box) > (m ? inter(m, f.box) : 0) ? R : m, null);
+    // (salvo que lo que queda fuera del bloque también coincida: fondo de la imagen igual al de la página)
+    const outOk = reg && (() => { const [nx, ny] = dims(f.box.x1 - f.box.x0, f.box.y1 - f.box.y0, 24), c = cells(A, T, f.box, nx, ny); let g = 0, t = 0;
+      for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const k = y * nx + x, cx = f.box.x0 + (x + .5) * c.cw, cy = f.box.y0 + (y + .5) * c.ch; if (!c.va[k] || (cx > reg.x0 && cx < reg.x1 && cy > reg.y0 && cy < reg.y1)) continue; t++; if (c.df[k] <= E.GOOD) g++; }
+      return t >= 4 && g >= .85 * t; })();
+    if (reg && !outOk && inter(reg, f.box) >= .6 * ar(f.box) && inter(reg, f.box) < .97 * ar(f.box) && ar(reg) <= 1.3 * ar(f.box)) {
+      const cb = {x0: Math.max(reg.x0, f.box.x0), y0: Math.max(reg.y0, f.box.y0), x1: Math.min(reg.x1, f.box.x1), y1: Math.min(reg.y1, f.box.y1)}, fc = final(A, T, cb);
+      if (fc && fc.score >= f.score - .02) f = {...fc, cov: f.cov, rec: f.rec};
+    }
+    { const e = overlayGrow(A, T, f.box); if (e) f = {...f, box: e}; }
+    if (f.box.x1 - f.box.x0 < SH.minW || f.box.y1 - f.box.y0 < SH.minW) continue;
+    const p = {...f, T, src: h.src}, e = evidence(A, M, p); Object.assign(p, e);
+    if (!e.ev) p.score *= .7; // sin evidencia independiente (coincidencia casual en un trozo): no llega al umbral
+    P.push(p);
+  }
+  P.sort((p, q) => q.score - p.score);
+  // a igualdad de nota, la colocación que abarca a la otra (imagen lisa: un trozo encaja igual de bien que la imagen entera)
+  const ar = b => (b.x1 - b.x0) * (b.y1 - b.y0);
+  for (let i = 0; i < P.length; i++) for (let k = i + 1; k < P.length; k++) { const p = P[i], q = P[k]; if (q.score >= p.score - .02 && ovMin(p.box, q.box) >= .85 && ar(q.box) >= 1.3 * ar(p.box)) { P[i] = q; P[k] = p; } }
+  const keep = []; for (const p of P) if (!keep.some(q => iou(q.box, p.box) > .5)) keep.push(p);
+  return {P: keep, nm: M.length, n1: H1.length, n2: Math.min(5, H2.length)};
+}
+
+function hungarian(sc) { // reparto óptimo: maximiza la suma de notas (matriz filas × columnas)
+  const n0 = sc.length, m0 = n0 ? sc[0].length : 0, n = Math.max(n0, m0), INF = 1e18;
+  if (!n) return [];
+  const cost = (i, j) => (i < n0 && j < m0 ? -sc[i][j] : 0), u = new Float64Array(n + 1), v = new Float64Array(n + 1), p = new Int32Array(n + 1), way = new Int32Array(n + 1);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i; let j0 = 0; const minv = new Float64Array(n + 1).fill(INF), used = new Uint8Array(n + 1);
+    do {
+      used[j0] = 1; const i0 = p[j0]; let d = INF, j1 = 0;
+      for (let j = 1; j <= n; j++) if (!used[j]) { const cur = cost(i0 - 1, j - 1) - u[i0] - v[j]; if (cur < minv[j]) { minv[j] = cur; way[j] = j0; } if (minv[j] < d) { d = minv[j]; j1 = j; } }
+      for (let j = 0; j <= n; j++) if (used[j]) { u[p[j]] += d; v[j] -= d; } else minv[j] -= d;
+      j0 = j1;
+    } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+  }
+  const res = new Array(n0).fill(-1); for (let j = 1; j <= n; j++) if (p[j] && p[j] - 1 < n0 && j - 1 < m0) res[p[j] - 1] = j - 1;
+  return res;
+}
+const twin = (j, k) => j !== k && !!S.files[j].hash && S.files[j].hash === S.files[k].hash; // mismo contenido exacto
+
+// Orden de aparición: filas de arriba abajo y, en cada fila, de izquierda a derecha
+function readingOrder(bs) {
+  const rows = [];
+  for (const b of [...bs].sort((p, q) => p.y - q.y)) {
+    const r = rows.find(r => b.y < r.y + r.h * .5 && b.y + b.h > r.y);
+    if (r) { r.items.push(b); r.h = Math.min(r.h, b.h); } else rows.push({y: b.y, h: b.h, items: [b]});
+  }
+  return rows.flatMap(r => r.items.sort((p, q) => p.x - q.x));
+}
+const before = (p, q) => { const o = Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y); return o >= .5 * Math.min(p.h, q.h) ? p.x < q.x : p.y < q.y; };
+
+// Paso 5: posiciones candidatas (colocaciones de distintas imágenes en el mismo sitio se agrupan) y reparto óptimo
+function assignAll() {
+  const F = S.files; let P = [];
+  S.res.forEach((r, j) => r && r.P.forEach(p => { if (p.score >= E.T_LOW) P.push({...p, j}); }));
+  P.sort((a, b) => b.score - a.score);
+  // una colocación pequeña metida dentro de otra imagen mejor puntuada solo vale si esa otra imagen NO explica ese trozo
+  // (un logo real encima de un banner se conserva; una imagen lisa que "encaja" en una zona lisa de otra foto, no)
+  const area = b => (b.x1 - b.x0) * (b.y1 - b.y0);
+  P = P.filter(p => {
+    const q = P.find(q => q.j !== p.j && !twin(q.j, p.j) && q.score >= E.T_OK && q.score > p.score && area(q.box) > 1.5 * area(p.box) && ovMin(q.box, p.box) >= .6);
+    if (!q) return true;
+    const A = F[q.j].A; ensureI(A); const f = final(A, q.T, p.box);
+    if (f && f.fg >= .75) { log(5, `descartada posición de ${F[p.j].name} en ${boxTxt(p.box)}: es parte de ${F[q.j].name}`); return false; }
+    return true;
+  });
+  const locs = [];
+  for (const p of P) {
+    let L = locs.find(L => iou(L.box, p.box) >= .3 && ovMin(L.box, p.box) >= .6); if (!L) locs.push(L = {box: p.box, by: new Map()});
+    const c = L.by.get(p.j); if (!c || c.score < p.score) L.by.set(p.j, p);
+  }
+  // a igualdad de nota (misma imagen dos veces), gana la que aparece antes
+  const rank = new Map(readingOrder(locs.map((L, i) => ({x: L.box.x0, y: L.box.y0, w: L.box.x1 - L.box.x0, h: L.box.y1 - L.box.y0, i}))).map((b, r) => [b.i, r]));
+  const sc = locs.map(L => F.map((_, j) => L.by.has(j) ? L.by.get(j).score : 0)), bias = locs.map((_, i) => 1e-4 * (1 - rank.get(i) / Math.max(1, locs.length)));
+  const pick = new Array(locs.length).fill(-1), how = [], used = new Set();
+  // solo entran en el reparto las notas que llegan al umbral: dos notas flojas no pueden sumar más que una segura
+  hungarian(sc.map((r, i) => r.map(v => v >= E.T_OK ? v + bias[i] : 0))).forEach((j, i) => { if (j >= 0 && sc[i][j] >= E.T_OK) { pick[i] = j; how[i] = 'ok'; used.add(j); } });
+  // por debajo de T_OK no se asigna nada automáticamente (evita falsos positivos); esas imágenes quedan listadas con su mejor nota
+  const k = SH.k, boxes = [];
+  pick.forEach((j, i) => {
+    if (j < 0) return;
+    const p = locs[i].by.get(j); let alt = 0;
+    F.forEach((_, j2) => { if (j2 !== j && !twin(j2, j)) alt = Math.max(alt, sc[i][j2]); });
+    locs.forEach((_, i2) => { if (i2 !== i && !(pick[i2] >= 0 && (pick[i2] === j || twin(pick[i2], j)))) alt = Math.max(alt, sc[i2][j]); });
+    boxes.push(mkBox({x: p.box.x0 / k, y: p.box.y0 / k, w: (p.box.x1 - p.box.x0) / k, h: (p.box.y1 - p.box.y0) / k, a: j, c: p.score, how: how[i], m: p.score - alt, src: p.src, fg: p.fg, ncc: p.ncc, flat: p.flat, sc: new Map([...locs[i].by].map(([jj, q]) => [jj, q.score])), auto: true}));
+  });
+  // dos imágenes no pueden ocupar el mismo sitio: si un recuadro queda casi dentro de otro con mejor nota, se descarta
+  boxes.sort((p, q) => q.c - p.c); const kept = [];
+  const R = b => ({x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h});
+  for (const b of boxes) { const o = kept.find(q => ovMin(R(q), R(b)) >= .5); if (o) log(5, `descartado ${F[b.a].name} (${pct(b.c)}): ocupa el sitio de ${F[o.a].name} (${pct(o.c)})`, 'wa'); else kept.push(b); }
+  log(5, `${locs.length} posiciones candidatas en la captura · ${kept.length} con imagen asignada (nota ≥ ${pct(E.T_OK)})`);
+  return readingOrder(kept);
+}
+function mkBox(b) { // miniatura del recuadro sacada de la captura
+  const t = document.createElement('canvas'), k = 88 / Math.max(b.w, b.h);
+  t.width = Math.max(1, Math.round(b.w * k)); t.height = Math.max(1, Math.round(b.h * k));
+  t.getContext('2d').drawImage(S.img, b.x, b.y, b.w, b.h, 0, 0, t.width, t.height); b.th = t.toDataURL('image/jpeg', .8);
+  return b;
+}
+const boxTxt = (b, k = SH.k) => `(${Math.round(b.x0 / k)}, ${Math.round(b.y0 / k)}) ${Math.round((b.x1 - b.x0) / k)}×${Math.round((b.y1 - b.y0) / k)} px`;
+
+// ===================== PASOS 2-5 =====================
+// Paso 2: leer cada imagen de assets (firma, puntos clave, huella del contenido para detectar duplicados exactos)
+async function prepareAssets() {
+  const F = S.files; let k = 0, bad = 0;
+  for (const f of F) {
+    k++; live(2, `leyendo ${k}/${F.length} · ${f.name}`); await tick(); const t = performance.now();
+    try {
+      let src = f.src;
+      if (!src) {
+        const file = await f.handle.getFile();
+        try { f.hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join(''); } catch { f.hash = ''; }
+        src = await loadImg(file);
+      }
+      f.A = assetFrom(src); if (!f.src) URL.revokeObjectURL(src.src);
+      const c = document.createElement('canvas'), q = 96 / Math.max(f.A.W, f.A.H); c.width = Math.max(1, Math.round(f.A.W * q)); c.height = Math.max(1, Math.round(f.A.H * q)); c.getContext('2d').drawImage(f.A.base, 0, 0, c.width, c.height); f.th = c.toDataURL();
+      log(2, `${k}/${F.length} ${f.name}: ${f.A.W0}×${f.A.H0} px · ${f.A.kp.n} puntos clave en ${f.A.kp.lv.length} escalas · ${ms(t)}`);
+    } catch (e) { f.A = null; bad++; log(2, `${k}/${F.length} ${f.name}: no se pudo leer (${e.message})`, 'er'); }
+  }
+  const tw = F.filter((f, j) => f.hash && F.findIndex(g => g.hash === f.hash) < j).length;
+  log(2, `${F.length - bad} imágenes listas` + (tw ? ` · ${tw} duplicados exactos (se conservan)` : '') + (bad ? ` · ${bad} ilegibles` : ''), bad ? 'wa' : 'ok');
+  return {bad, tw};
+}
+// Pasos 3, 4 y 5 sobre la captura cargada
+async function runAll() {
+  S.boxes = []; S.res = []; S.done = false; showShot(); table();
+  const t3 = performance.now(); begin(3, 'preparando la captura');
+  SH = await buildShot(S.img, +$('#min').value || 20);
+  log(3, `Captura ${SH.W0}×${SH.H0} px → trabajo ${SH.W}×${SH.H} (×${SH.k.toFixed(3)}) · fondo rgb(${SH.bg.join(',')}) · ${SH.regions.length} bloques · ${SH.kp.n} puntos clave en ${SH.kp.lv.length} escalas · ${ms(t3)}`);
+  const F = S.files, n = F.filter(f => f.A).length; let k = 0, found = 0; const t4 = performance.now();
+  for (let j = 0; j < F.length; j++) {
+    const f = F[j]; if (!f.A) { S.res[j] = null; continue; } k++;
+    const tw = F.findIndex((g, i) => i < j && g.A && g.hash && g.hash === f.hash);
+    if (tw >= 0) { S.res[j] = S.res[tw]; log(4, `${k}/${n} ${f.name}: duplicado exacto de ${F[tw].name} → se reutiliza su búsqueda`); continue; }
+    live(4, `buscando imagen ${k}/${n} · ${f.name}`); msg(`Buscando imagen ${k}/${n} en la captura…`); await tick(); const t = performance.now();
+    const r = await searchAsset(f.A), b = r.P[0]; S.res[j] = r;
+    if (b && b.score >= E.T_LOW) found++;
+    log(4, `${k}/${n} ${f.name}: ${r.nm} coincidencias de puntos clave · ${r.n1}+${r.n2} hipótesis → ` +
+      (b ? `mejor ${pct(b.score)} (color ${pct(b.fg)}, estructura ${pct(b.ncc)}, ${b.inl} puntos coherentes, se ve el ${pct(Math.min(1, b.afrac))}${b.ev ? '' : ', sin evidencia suficiente'}${b.rec ? ', el resto de la imagen tiene otro color (variante)' : ''}${b.flat ? ', imagen lisa' : ''}) en ${boxTxt(b.box)} [${b.src === 'pk' ? 'puntos clave' : 'bloque'}]` : 'sin posición plausible') + ` · ${ms(t)}`,
+      b && b.score >= E.T_OK ? '' : 'wa');
+  }
+  log(4, `${found} de ${n} imágenes con alguna posición plausible · ${((performance.now() - t4) / 1000).toFixed(1)} s`);
+  live(5, 'reparto'); await tick();
+  S.boxes = assignAll();
+  S.boxes.forEach((b, i) => log(5, `#${i + 1} ← ${F[b.a].name} · ${pct(b.c)}${note(b)} · (${Math.round(b.x)}, ${Math.round(b.y)}) ${Math.round(b.w)}×${Math.round(b.h)} px`, note(b) ? 'wa' : 'ok'));
+  const used = new Set(S.boxes.map(b => b.a));
+  F.forEach((f, j) => { if (f.A && !used.has(j)) log(5, `sin recuadro: ${f.name}` + (S.res[j] && S.res[j].P[0] ? ` (mejor nota ${pct(S.res[j].P[0].score)}, insuficiente o en un sitio ocupado por otra mejor)` : ' (no aparece en la captura)'), 'wa'); });
+  S.done = false; showShot(); table(); report();
+}
+
+async function analyze() {
+  const file = $('#in').files[0]; if (!file || S.busy) return;
+  if (!S.files.some(f => f.A)) return msg('Primero elige la carpeta «assets» o el archivo .zip.', 'er');
+  S.busy = true; ctl();
+  try {
+    if (S.shotFile !== file) { if (S.img) URL.revokeObjectURL(S.img.src); S.img = await loadImg(file); S.img.draggable = false; S.shotFile = file; S.fit = 'w'; log(3, `Captura cargada: ${file.name}`); }
+    await runAll();
+  } catch (e) { msg('Error: ' + e.message, 'er'); log(3, 'Error: ' + e.message, 'er'); console.error(e); }
+  finally { S.busy = false; ctl(); }
+}
+function report() {
+  const used = new Set(S.boxes.map(b => b.a)), n = S.files.filter(f => f.A).length, rev = S.boxes.filter(b => note(b)).length;
+  if (!S.boxes.length) return msg('No se ha localizado ninguna imagen de assets en la captura. Revisa el registro, baja el tamaño mínimo o dibuja los recuadros arrastrando.', 'er');
+  msg(`✔ ${used.size} de ${n} imágenes de assets localizadas en la captura` + (rev ? ` · ${rev} para revisar` : '') + '. Revisa, escribe la categoría y pulsa «Ordenar».', rev || used.size < n ? 'wa' : 'ok');
+}
+
+// ===================== CAPTURA: vista, zoom y edición =====================
+function showShot() {
+  const v = $('#shot');
+  if (!S.img) { v.innerHTML = ''; $('#zoom').hidden = true; return; }
+  let st = $('#stage'); if (!st || st.firstChild !== S.img) { v.innerHTML = ''; st = document.createElement('div'); st.id = 'stage'; st.append(S.img); v.append(st); }
+  st.querySelectorAll('.bx').forEach(e => e.remove());
+  const [W, H] = size(S.img);
+  S.boxes.forEach((b, i) => {
+    const e = document.createElement('div'), f = S.files[b.a];
+    e.className = 'bx' + (!f || note(b) ? ' wb' : ''); e.dataset.n = i + 1; e.title = `#${i + 1} · ${f ? f.name : 'sin archivo'} · clic para eliminar`;
+    e.style.cssText = `left:${b.x / W * 100}%;top:${b.y / H * 100}%;width:${b.w / W * 100}%;height:${b.h / H * 100}%`;
+    e.onclick = () => { if (S.busy) return; S.boxes.splice(i, 1); log(6, `Recuadro #${i + 1} eliminado${f ? ` (${f.name})` : ''}`); S.done = false; showShot(); table(); };
+    st.append(e);
+  });
+  $('#zoom').hidden = false; applyZoom();
+}
+function applyZoom() {
+  const st = $('#stage'); if (!st || !S.img) return;
+  const [W, H] = size(S.img), v = $('#shot');
+  // 'w': al ancho del marco (por defecto; el marco mide como mucho el 70 % de la pantalla y se desplaza) · 'a': la captura entera
+  if (S.fit) S.zoom = Math.min(1, (v.clientWidth - 4) / W, S.fit === 'a' ? (innerHeight * .7 - 4) / H : 9);
+  st.style.width = Math.max(40, Math.round(W * S.zoom)) + 'px'; $('#zv').textContent = Math.round(S.zoom * 100) + '%';
+}
+function setZoom(z, fit) {
+  const v = $('#shot'), st = $('#stage'); if (!st) return;
+  const cx = (v.scrollLeft + v.clientWidth / 2) / st.offsetWidth, cy = (v.scrollTop + v.clientHeight / 2) / st.offsetHeight;
+  S.fit = fit || false; if (!fit) S.zoom = Math.min(4, Math.max(.03, z)); applyZoom();
+  v.scrollLeft = cx * st.offsetWidth - v.clientWidth / 2; v.scrollTop = cy * st.offsetHeight - v.clientHeight / 2;
+}
+$('#zm').onclick = () => setZoom(S.zoom / 1.25); $('#zp').onclick = () => setZoom(S.zoom * 1.25); $('#zf').onclick = () => setZoom(0, S.fit === 'a' ? 'w' : 'a'); // alterna: captura entera / al ancho $('#z1').onclick = () => setZoom(1);
+$('#shot').addEventListener('wheel', e => { if (!e.ctrlKey || !S.img) return; e.preventDefault(); setZoom(S.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, {passive: false});
+addEventListener('resize', () => { if (S.fit) applyZoom(); });
+
+// Recuadro dibujado a mano: se compara dentro de él con todas las imágenes de assets y se asigna la libre que mejor encaje
+async function addBox(r) {
+  if (S.busy || !SH) return; S.busy = true; ctl(); begin(6, 'recuadro nuevo');
+  try {
+    const k = SH.k, R = {x0: r.x * k, y0: r.y * k, x1: (r.x + r.w) * k, y1: (r.y + r.h) * k}, F = S.files, sc = new Map();
+    log(6, `Recuadro nuevo en (${Math.round(r.x)}, ${Math.round(r.y)}) ${Math.round(r.w)}×${Math.round(r.h)} px: comparando con ${F.filter(f => f.A).length} imágenes…`);
+    for (let j = 0; j < F.length; j++) {
+      const A = F[j].A; if (!A) continue; live(6, `recuadro nuevo · imagen ${j + 1}/${F.length}`); await tick(); ensureI(A);
+      const hy = regionHyps(A, R); ((S.res[j] && S.res[j].P) || []).forEach(p => { if (iou(p.box, R) >= .3) hy.push(p.T); });
+      let best = 0; for (const h of hy) { const f = final(A, refine(A, h), R); if (f && f.score > best) best = f.score; }
+      sc.set(j, best);
+    }
+    const used = new Set(S.boxes.map(o => o.a).filter(a => a >= 0)), o = [...sc].sort((p, q) => q[1] - p[1]), free = o.find(([j, s]) => !used.has(j) && s >= E.T_LOW);
+    const b = mkBox({...r, a: free ? free[0] : -1, c: free ? free[1] : 0, how: free ? (free[1] >= E.T_OK ? 'ok' : 'low') : '', sc, auto: false});
+    b.m = free ? b.c - Math.max(0, ...o.filter(([j]) => j !== b.a && !twin(j, b.a)).map(([, s]) => s)) : 0;
+    let at = S.boxes.findIndex(q => before(b, q)); if (at < 0) at = S.boxes.length; S.boxes.splice(at, 0, b);
+    log(6, free ? `Recuadro #${at + 1} ← ${F[b.a].name} (${pct(b.c)})` : `Recuadro #${at + 1} sin archivo: ninguna imagen libre encaja (mejor: ${o[0] ? F[o[0][0]].name + ' ' + pct(o[0][1]) : '—'})`, free ? 'ok' : 'wa');
+    S.done = false; showShot(); table();
+    msg(free ? `Recuadro #${at + 1} añadido con ${F[b.a].name} (${pct(b.c)}).` : 'Recuadro añadido sin archivo: elige uno en la tabla.', free && b.c >= E.T_OK ? 'ok' : 'wa');
+  } catch (e) { msg('Error: ' + e.message, 'er'); log(6, 'Error: ' + e.message, 'er'); }
+  finally { S.busy = false; ctl(); }
+}
+$('#shot').onpointerdown = e => {
+  if (!S.img || S.busy || e.button !== 0 || e.target.classList.contains('bx') || !$('#stage')) return;
+  e.preventDefault();
+  const v = $('#shot'), st = $('#stage'), t = document.createElement('div'), EDGE = 60, SPD = 22;
+  const point = ev => { const r = S.img.getBoundingClientRect(); return {x: clamp(ev.clientX - r.left, 0, r.width), y: clamp(ev.clientY - r.top, 0, r.height)}; };
+  const o = point(e); let last = e, raf = 0, on = true;
+  const box = ev => { const p = point(ev); return {x: Math.min(o.x, p.x), y: Math.min(o.y, p.y), w: Math.abs(p.x - o.x), h: Math.abs(p.y - o.y)}; };
+  const paint = ev => { const b = box(ev); t.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;pointer-events:none`; };
+  const sp = (p, a, b) => p < a + EDGE ? -SPD * (1 - Math.max(0, p - a) / EDGE) : p > b - EDGE ? SPD * (1 - Math.max(0, b - p) / EDGE) : 0;
+  const auto = () => { if (!on) return; const r = v.getBoundingClientRect(), dx = sp(last.clientX, r.left, r.right), dy = sp(last.clientY, r.top, r.bottom); if (dx || dy) { v.scrollLeft += dx; v.scrollTop += dy; paint(last); } raf = requestAnimationFrame(auto); };
+  t.className = 'bx'; st.append(t); paint(e);
+  const mv = ev => { last = ev; paint(ev); };
+  const up = ev => {
+    on = false; cancelAnimationFrame(raf); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); t.remove();
+    const b = box(ev), k = size(S.img)[0] / S.img.getBoundingClientRect().width;
+    if (b.w > 8 && b.h > 8) addBox({x: b.x * k, y: b.y * k, w: b.w * k, h: b.h * k});
+  };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); raf = requestAnimationFrame(auto);
+};
+function reassign(b, j) {
+  const i = S.boxes.indexOf(b);
+  if (j >= 0) S.boxes.forEach((o, x) => { if (o !== b && o.a === j) { o.a = -1; o.c = 0; o.how = ''; log(6, `#${x + 1} se queda sin archivo (pasa a #${i + 1})`, 'wa'); } });
+  b.a = j; b.c = j >= 0 && b.sc && b.sc.get(j) || 0; b.how = j >= 0 ? 'manual' : ''; b.m = 1;
+  log(6, `#${i + 1} ← ${j >= 0 ? S.files[j].name : 'sin archivo'} (cambio manual)`);
+  S.done = false; showShot(); table();
+}
+function moveBox(i, d) {
+  const j = i + d; if (j < 0 || j >= S.boxes.length) return;
+  [S.boxes[i], S.boxes[j]] = [S.boxes[j], S.boxes[i]]; log(6, `Orden manual: #${i + 1} ↔ #${j + 1}`);
+  S.done = false; showShot(); table();
+}
+
+// ===================== TABLA Y ORDENAR =====================
+const note = b => b.how === 'manual' ? '' : !S.files[b.a] ? '' : b.how === 'low' ? ' (nota baja: revísalo)' : b.flat ? ' (imagen lisa: revísalo)' : b.m < .08 ? ` (ambigua, margen ${pct(b.m)}: revísalo)` : '';
+const simTxt = b => b.how === 'manual' ? 'asignado a mano' : 'similitud ' + pct(b.c);
+const ctl = () => {
+  const b = S.busy;
+  $('#dir').disabled = $('#zip').disabled = $('#zipdir').disabled = b;
+  $('#in').disabled = b || !S.files.some(f => f.A); $('#min').disabled = b; $('#ro').disabled = b || S.boxes.length < 2;
+  $('#go').disabled = b || !(S.boxes.some(x => x.a >= 0) && clean($('#cat').value));
+  $('#dg').disabled = b || !S.img || !SH;
+};
+const extOf = n => { const i = n.lastIndexOf('.'); return i > 0 ? n.slice(i) : ''; };
+function plan() {
+  const cat = clean($('#cat').value), pad = Math.max(2, String(S.boxes.length).length);
+  S.rows = S.boxes.map((b, k) => {
+    const f = S.files[b.a], r = {b, k, f, old: f ? f.name : '', nn: '', st: '', cl: '', go: false};
+    if (!f) { r.st = 'Sin archivo: elige uno o elimina el recuadro'; r.cl = 'wa'; return r; }
+    r.st = `Pendiente · ${simTxt(b)}${note(b)}`; r.cl = note(b) ? 'wa' : '';
+    if (!cat) return r;
+    r.nn = String(k + 1).padStart(pad, '0') + '_' + cat + extOf(f.name);
+    if (f.name === r.nn) { r.st = `Ya tiene ese nombre · ${simTxt(b)}`; r.cl = 'ok'; } else r.go = true;
+    return r;
+  });
+  for (let ch = true; ch;) { // un destino ocupado solo vale si su dueño también se renombra
+    ch = false; const moving = new Set(S.rows.filter(r => r.go).map(r => r.old.toLowerCase()));
+    S.rows.forEach(r => { if (r.go && S.names.has(r.nn.toLowerCase()) && !moving.has(r.nn.toLowerCase())) { r.go = false; r.st = 'Conflicto: ya existe ese nombre, no se renombra'; r.cl = 'er'; ch = true; } });
+  }
+}
+function table() {
+  if (!S.done) plan(); ctl();
+  const tb = $('#tb'); tb.innerHTML = '';
+  if (!S.rows.length) tb.innerHTML = `<tr><td colspan="5" class="sm">${S.img && SH ? 'No hay recuadros: dibújalos arrastrando sobre la captura.' : 'Los recuadros aparecerán aquí al cargar la captura.'}</td></tr>`;
+  const at = new Map(S.boxes.map((b, i) => [b.a, i]));
+  S.rows.forEach(r => {
+    const tr = tb.insertRow();
+    tr.innerHTML = `<td>${r.k + 1}</td><td><img src="${r.b.th}" alt=""></td><td></td><td></td><td class="${r.cl}"></td>`;
+    const up = document.createElement('button'), dn = document.createElement('button'); up.className = dn.className = 'mv'; up.textContent = '▲'; dn.textContent = '▼'; up.title = 'Subir'; dn.title = 'Bajar';
+    up.disabled = S.busy || r.k === 0; dn.disabled = S.busy || r.k === S.rows.length - 1; up.onclick = () => moveBox(r.k, -1); dn.onclick = () => moveBox(r.k, 1); tr.cells[0].append(up, dn);
+    if (r.f && r.f.th) { const im = new Image(); im.src = r.f.th; im.alt = ''; tr.cells[2].append(im, ' '); }
+    const s = document.createElement('select'), sc = r.b.sc || new Map();
+    s.add(new Option('— sin archivo —', -1));
+    S.files.map((f, j) => j).filter(j => S.files[j].A).sort((x, y) => (sc.get(y) || 0) - (sc.get(x) || 0) || S.files[x].name.localeCompare(S.files[y].name)).forEach(j => {
+      const o = at.get(j); s.add(new Option(S.files[j].name + (sc.has(j) ? ` · ${pct(sc.get(j))}` : '') + (o !== undefined && o !== r.k ? ` (en #${o + 1})` : ''), j));
+    });
+    s.value = r.b.a; s.disabled = S.busy; s.onchange = () => reassign(r.b, +s.value);
+    tr.cells[2].append(s); tr.cells[3].textContent = r.nn || '—'; tr.cells[4].textContent = r.st;
+  });
+  $('#sum').textContent = S.done ? S.sum : '';
+  leftover();
+}
+function leftover() {
+  const el = $('#left'); el.innerHTML = ''; if (!S.img || !SH || !S.files.length) return;
+  const used = new Set(S.boxes.map(b => b.a)), fs = S.files.filter((_, j) => !used.has(j)); if (!fs.length) return;
+  const p = document.createElement('p'); p.className = 'sm wa'; p.textContent = `${fs.length} imágenes de assets sin recuadro (no se renombran):`; el.append(p);
+  fs.forEach(f => { const j = S.files.indexOf(f), tw = S.boxes.find(o => o.a >= 0 && twin(o.a, j)); if (tw) { const fg = document.createElement('figure'), im = new Image(); im.alt = ''; if (f.th) im.src = f.th; fg.append(im, `${f.name} · duplicado exacto de ${S.files[tw.a].name} (#${S.boxes.indexOf(tw) + 1})`); el.append(fg); return; }
+    const b = S.res[j] && S.res[j].P[0], fg = document.createElement('figure'), im = new Image(); im.alt = ''; if (f.th) im.src = f.th; fg.title = b ? `Mejor posición encontrada: nota ${pct(b.score)} en ${boxTxt(b.box)}` : ''; fg.append(im, f.name + (!f.A ? ' (no se pudo leer)' : b ? ` · mejor ${pct(b.score)}` : ' · no aparece')); el.append(fg); });
+}
+function diag() {
+  const c = document.createElement('canvas'), [W, H] = size(S.img), k = Math.min(1, 1600 / Math.max(W, H));
+  c.width = Math.round(W * k); c.height = Math.round(H * k); c.getContext('2d').drawImage(S.img, 0, 0, c.width, c.height);
+  const o = {version: 4, parametros: E, captura: c.toDataURL('image/jpeg', .85), escala: k, trabajo: SH && {W: SH.W, H: SH.H, k: SH.k, bloques: SH.regions.length, puntos: SH.kp.n},
+    recuadros: S.boxes.map((b, i) => ({n: i + 1, x: b.x, y: b.y, w: b.w, h: b.h, manual: !b.auto, archivo: b.a >= 0 ? S.files[b.a].name : null, nota: +(b.c || 0).toFixed(3), modo: b.how, margen: +(b.m || 0).toFixed(3), origen: b.src, notas: [...(b.sc || [])].map(([j, v]) => [S.files[j].name, +v.toFixed(3)])})),
+    archivos: S.files.map((f, j) => ({nombre: f.name, sha256: f.hash || null, img: f.th || null, colocaciones: ((S.res[j] && S.res[j].P) || []).map(p => ({x: p.box.x0 / SH.k, y: p.box.y0 / SH.k, w: (p.box.x1 - p.box.x0) / SH.k, h: (p.box.y1 - p.box.y0) / SH.k, nota: +p.score.toFixed(3), color: +p.fg.toFixed(3), estructura: +p.ncc.toFixed(3), origen: p.src}))})),
+    registro: $('#log').innerText};
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], {type: 'application/json'})); a.download = 'diagnostico.json'; a.click();
+}
+const exists = async n => { try { await S.dir.getFileHandle(n); return true; } catch { return false; } };
+async function renameTo(f, name) {
+  if (await exists(name)) throw new Error('ya existe ' + name); // nunca sobrescribir
+  const old = f.name;
+  try { await f.handle.move(name); }
+  catch { const h = await S.dir.getFileHandle(name, {create: true}), w = await h.createWritable(); await w.write(await f.handle.getFile()); await w.close(); await S.dir.removeEntry(old); f.handle = h; }
+  S.names.delete(old.toLowerCase()); S.names.add(name.toLowerCase()); f.name = name;
+}
+async function ordenar() {
+  if (S.busy) return;
+  if (!clean($('#cat').value)) return msg('Escribe una categoría.', 'er');
+  S.done = false; plan();
+  if (!S.rows.some(r => r.f)) return msg('Ningún recuadro tiene archivo asignado.', 'er');
+  S.busy = true; S.done = true; ctl(); begin(7, 'renombrando');
+  try { await apply(); } catch (e) { msg('Error: ' + e.message, 'er'); log(7, 'Error: ' + e.message, 'er'); }
+  finally { S.busy = false; table(); }
+}
+async function apply() {
+  const list = S.rows.filter(r => r.go); let ok = 0, bad = 0, k = 0;
+  log(7, `Ordenando ${list.length} archivos con la categoría «${clean($('#cat').value)}»…`);
+  const cur = new Set(list.map(r => r.old.toLowerCase())), tmp = list.some(r => cur.has(r.nn.toLowerCase()));
+  const fail = (r, e) => { r.st = 'Error: ' + e.message; r.cl = 'er'; r.go = false; bad++; log(7, `#${r.k + 1} ${r.old}: error (${e.message})`, 'er'); };
+  if (tmp) for (const r of list) { try { await renameTo(r.f, `__tmp_${Date.now()}_${r.k}${extOf(r.old)}`); } catch (e) { fail(r, e); } }
+  for (const r of list) {
+    if (!r.go) continue;
+    live(7, `renombrando ${++k}/${list.length}`); await tick();
+    try { await renameTo(r.f, r.nn); r.st = `Renombrado · ${simTxt(r.b)}` + note(r.b); r.cl = note(r.b) ? 'wa' : 'ok'; ok++; log(7, `#${r.k + 1} ${r.old} → ${r.nn}`, 'ok'); }
+    catch (e) { fail(r, e); if (tmp) { try { await renameTo(r.f, r.old); } catch {} } }
+  }
+  const same = S.rows.filter(r => r.st.startsWith('Ya tiene')).length, none = S.rows.filter(r => !r.f).length;
+  const used = new Set(S.boxes.map(b => b.a).filter(a => a >= 0)), left = S.files.filter((_, j) => !used.has(j)).map(f => f.name);
+  S.sum = `${ok} renombrados · ${same} ya correctos · ${none} recuadros sin archivo · ${left.length} imágenes de assets sin recuadro (conservan su nombre aleatorio)` + (left.length ? ` (${left.slice(0, 8).join(', ')}${left.length > 8 ? '…' : ''})` : '');
+  log(7, S.sum, bad ? 'er' : 'ok');
+  msg(bad ? `Orden terminado con ${bad} errores. Revisa la tabla y el registro.` : `✔ ${ok + same} imágenes ordenadas en assets.` + (none || left.length ? ' Revisa el resumen.' : ''), bad ? 'er' : none || left.length ? 'wa' : 'ok');
+}
+
+// ===================== PASO 1: preparar «assets» (carpeta o zip) =====================
+const IMG = /\.(png|jpe?g|webp|gif|svg|avif|bmp)$/i;
+const baseOf = n => n.replace(/\\/g, '/').split('/').pop();
+const rnd = taken => { let n; do n = crypto.randomUUID().replace(/-/g, '').slice(0, 16); while (taken.has(n)); taken.add(n); return n; };
+const isImgPath = p => { p = p.replace(/\\/g, '/'); const b = baseOf(p); return IMG.test(b) && !b.startsWith('._') && !/(^|\/)__MACOSX\//i.test(p); };
+
+async function guarded(fn) { // acciones de botones sin solapar trabajos; si cambió la carpeta y hay captura, se vuelve a buscar
+  if (S.busy) return; S.busy = true; S.reload = false; ctl(); begin(1, 'carpeta');
+  try { await fn(); } catch (e) { msg('Error: ' + e.message, 'er'); log(LIVE.step, 'Error: ' + e.message, 'er'); }
+  finally { S.busy = false; ctl(); }
+  if (S.reload) { S.reload = false; if ($('#in').files[0]) await analyze(); }
+}
+async function pickFolder() {
+  if (!window.showDirectoryPicker) return msg('Este navegador no permite acceder a carpetas. Usa Chrome o Edge.', 'er');
+  let dir; try { dir = await showDirectoryPicker({id: 'figma-assets', mode: 'readwrite'}); }
+  catch (e) { return e.name === 'AbortError' ? 0 : msg('No se pudo abrir la carpeta: ' + e.message, 'er'); }
+  log(1, `Carpeta elegida: «${dir.name}»`);
+  if (dir.name !== 'assets') {
+    alert(`La carpeta elegida se llama «${dir.name}».\n\nTiene que llamarse exactamente «assets».`);
+    log(1, 'La carpeta no se llama «assets»: no se toca nada', 'er'); return msg('Elige una carpeta llamada «assets» o un archivo .zip.', 'er');
+  }
+  live(1, 'revisando la carpeta'); await wait();
+  const imgs = [], junk = [], subs = [], taken = new Set(); let other = 0;
+  const walk = async (d, path, top) => {
+    for await (const [n, h] of d.entries()) {
+      if (top) taken.add(n.replace(/\.[^.]*$/, '').toLowerCase());
+      if (h.kind === 'directory') { if (top) subs.push(n); await walk(h, path + n + '/', false); }
+      else if (isImgPath(path + n)) imgs.push({h, parent: d, top, path: path + n});
+      else { other++; if (top) junk.push(n); }
+    }
+  };
+  await walk(dir, '', true);
+  log(1, `Inventario: ${imgs.length} imágenes (${imgs.filter(i => !i.top).length} en subcarpetas) · ${subs.length} subcarpetas · ${other} archivos que no son imágenes`);
+  if (!imgs.length) { alert('La carpeta «assets» no contiene ninguna imagen.'); return msg('La carpeta «assets» no contiene imágenes.', 'er'); }
+  const nest = imgs.filter(i => !i.top).length;
+  if (!confirm(`Carpeta «assets»: ${imgs.length} imágenes${nest ? ` (${nest} en subcarpetas)` : ''}.\n\n• Todas pasarán a la raíz de «assets» con un nombre aleatorio.\n` +
+    (subs.length || other ? `• Se borrarán DEFINITIVAMENTE ${subs.length} subcarpetas y ${other} archivos que no son imágenes (el navegador no puede enviarlos a la papelera).\n` : '') + `\n¿Continuar?`)) { log(1, 'Cancelado por el usuario', 'wa'); return msg('Cancelado: la carpeta no se ha modificado.', 'wa'); }
+  for (const [k, it] of imgs.entries()) {
+    live(1, `preparando ${k + 1}/${imgs.length}`); await tick();
+    const nn = rnd(taken) + extOf(it.h.name).toLowerCase();
+    try { await it.h.move(dir, nn); }
+    catch { const h = await dir.getFileHandle(nn, {create: true}), w = await h.createWritable(); await w.write(await it.h.getFile()); await w.close(); await it.parent.removeEntry(it.h.name); }
+    log(1, `${k + 1}/${imgs.length} ${it.path} → ${nn}`);
+  }
+  for (const n of subs) { live(1, 'borrando subcarpetas'); await tick(); await dir.removeEntry(n, {recursive: true}); log(1, `Subcarpeta borrada: ${n}`); }
+  for (const n of junk) { await dir.removeEntry(n); log(1, `Archivo borrado: ${n}`); }
+  await loadFiles(dir, `${imgs.length} imágenes preparadas${subs.length || other ? ` · ${subs.length} subcarpetas y ${other} archivos borrados` : ''}`);
+}
+function parseZip(buf) { // directorio central del zip (incluye ZIP64)
+  const v = new DataView(buf), u8 = new Uint8Array(buf), n = buf.byteLength, td = new TextDecoder(); let e = -1;
+  for (let i = n - 22; i >= Math.max(0, n - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('el archivo no es un ZIP válido');
+  let cnt = v.getUint16(e + 10, true), off = v.getUint32(e + 16, true);
+  if (cnt === 0xffff || off === 0xffffffff) { const l = e - 20; if (l >= 0 && v.getUint32(l, true) === 0x07064b50) { const z = Number(v.getBigUint64(l + 8, true)); if (v.getUint32(z, true) === 0x06064b50) { cnt = Number(v.getBigUint64(z + 32, true)); off = Number(v.getBigUint64(z + 48, true)); } } }
+  const out = [];
+  for (let k = 0, p = off; k < cnt; k++) {
+    if (p + 46 > n || v.getUint32(p, true) !== 0x02014b50) throw new Error('ZIP dañado (directorio central)');
+    const flags = v.getUint16(p + 8, true), method = v.getUint16(p + 10, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+    let cs = v.getUint32(p + 20, true), us = v.getUint32(p + 24, true), lo = v.getUint32(p + 42, true);
+    const name = td.decode(u8.subarray(p + 46, p + 46 + nl)).replace(/\\/g, '/');
+    for (let x = p + 46 + nl, xe = x + xl; x + 4 <= xe;) {
+      const id = v.getUint16(x, true), sz = v.getUint16(x + 2, true);
+      if (id === 1) { let y = x + 4; if (us === 0xffffffff) { us = Number(v.getBigUint64(y, true)); y += 8; } if (cs === 0xffffffff) { cs = Number(v.getBigUint64(y, true)); y += 8; } if (lo === 0xffffffff) lo = Number(v.getBigUint64(y, true)); }
+      x += 4 + sz;
+    }
+    out.push({name, flags, method, cs, us, lo, dir: name.endsWith('/')}); p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+async function unzipEntry(buf, e) {
+  const v = new DataView(buf);
+  if (e.flags & 1) throw new Error('está cifrado');
+  if (v.getUint32(e.lo, true) !== 0x04034b50) throw new Error('cabecera local dañada');
+  const s = e.lo + 30 + v.getUint16(e.lo + 26, true) + v.getUint16(e.lo + 28, true), raw = new Blob([new Uint8Array(buf, s, e.cs)]);
+  let b;
+  if (e.method === 0) b = raw; else if (e.method === 8) b = await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); else throw new Error(`método de compresión no soportado (${e.method})`);
+  if (b.size !== e.us) throw new Error('tamaño descomprimido incorrecto');
+  return b;
+}
+async function pickZip() {
+  if (!window.showOpenFilePicker || !window.showDirectoryPicker || !window.DecompressionStream) return msg('Este navegador no permite descomprimir y guardar en carpetas. Usa Chrome o Edge actualizados.', 'er');
+  let fh; try { [fh] = await showOpenFilePicker({id: 'figma-zip', types: [{description: 'Archivo ZIP', accept: {'application/zip': ['.zip']}}]}); }
+  catch (e) { return e.name === 'AbortError' ? 0 : msg('No se pudo abrir el archivo: ' + e.message, 'er'); }
+  log(1, `Zip elegido: ${fh.name}`);
+  if (!/\.zip$/i.test(fh.name)) { alert(`«${fh.name}» no es un archivo .zip.`); return; }
+  S.zip = fh;
+  let dir; try { dir = await openZipDir(); }
+  catch (e) {
+    if (['AbortError', 'SecurityError', 'NotAllowedError'].includes(e.name)) { $('#zipdir').hidden = false; log(1, 'Falta confirmar la carpeta que contiene el zip', 'wa'); return msg(`Pulsa «Confirmar la carpeta del zip» y elige la carpeta donde está ${fh.name}.`, 'wa'); }
+    throw e;
+  }
+  await unzip(dir);
+}
+function openZipDir() { msg(`Elige la carpeta que contiene ${S.zip.name} (el selector se abre en ella).`); return showDirectoryPicker({mode: 'readwrite', startIn: S.zip}); }
+async function confirmZipDir() {
+  if (!S.zip) return;
+  let dir; try { dir = await openZipDir(); } catch (e) { return e.name === 'AbortError' ? msg('Falta confirmar la carpeta del zip.', 'wa') : msg('No se pudo abrir la carpeta: ' + e.message, 'er'); }
+  await unzip(dir);
+}
+async function unzip(dir) {
+  const zh = S.zip; let zname = null;
+  for await (const [n, h] of dir.entries()) if (h.kind === 'file' && await h.isSameEntry(zh)) { zname = n; break; }
+  if (!zname) { alert(`${zh.name} no está en la carpeta «${dir.name}».\n\nElige la carpeta que contiene el zip.`); $('#zipdir').hidden = false; log(1, `La carpeta «${dir.name}» no contiene el zip`, 'er'); return msg('Carpeta incorrecta para el zip.', 'er'); }
+  try { await dir.getDirectoryHandle('assets'); alert(`Ya existe una carpeta «assets» en «${dir.name}».\n\nRenómbrala o bórrala antes, o elígela directamente con «Elegir carpeta assets».`); log(1, 'Ya existe «assets» junto al zip: no se descomprime', 'er'); return msg('Ya existe «assets» junto al zip: no se ha descomprimido nada.', 'er'); }
+  catch (e) { if (e.name === 'TypeMismatchError') { alert(`Ya existe un archivo llamado «assets» en «${dir.name}».`); return; } if (e.name !== 'NotFoundError') throw e; }
+  live(1, 'leyendo el zip'); await wait();
+  const buf = await (await zh.getFile()).arrayBuffer(), files = parseZip(buf).filter(e => !e.dir), imgs = files.filter(e => isImgPath(e.name)), other = files.length - imgs.length;
+  log(1, `Zip: ${files.length} archivos · ${imgs.length} imágenes · ${other} descartados`);
+  if (!imgs.length) { alert(`${zh.name} no contiene ninguna imagen.`); return msg('El zip no contiene imágenes.', 'er'); }
+  if (!confirm(`${zh.name}: ${imgs.length} imágenes${other ? ` y ${other} archivos que no son imágenes (se descartan)` : ''}.\n\nSe creará la carpeta «assets» junto al zip con todas las imágenes en su raíz y con nombre aleatorio (sin subcarpetas).\n\n¿Continuar?`)) { log(1, 'Cancelado por el usuario', 'wa'); return msg('Cancelado: no se ha descomprimido nada.', 'wa'); }
+  const as = await dir.getDirectoryHandle('assets', {create: true}), taken = new Set(), bad = []; let ok = 0;
+  for (const [k, e] of imgs.entries()) {
+    live(1, `descomprimiendo ${k + 1}/${imgs.length}`); await tick(); let nn = '';
+    try { const b = await unzipEntry(buf, e); nn = rnd(taken) + extOf(baseOf(e.name)).toLowerCase(); const h = await as.getFileHandle(nn, {create: true}), w = await h.createWritable(); await w.write(b); await w.close(); ok++; log(1, `${k + 1}/${imgs.length} ${e.name} → ${nn}`); }
+    catch (err) { bad.push(`${e.name}: ${err.message}`); log(1, `${k + 1}/${imgs.length} ${e.name}: error (${err.message})`, 'er'); if (nn) try { await as.removeEntry(nn); } catch {} }
+  }
+  let note = '';
+  if (bad.length) { alert(`No se pudieron extraer ${bad.length} imágenes:\n${bad.slice(0, 10).join('\n')}${bad.length > 10 ? '\n…' : ''}\n\nPor seguridad, el zip NO se borra.`); note = ' · zip conservado (errores al extraer)'; }
+  else if (confirm(`Descompresión terminada: ${ok} imágenes en «assets».\n\n¿Borrar ahora ${zname}?\nEl navegador no puede enviarlo a la papelera: el borrado es DEFINITIVO.\n\nAceptar = borrarlo · Cancelar = conservarlo`)) { await dir.removeEntry(zname); note = ' · zip borrado'; log(1, `Zip borrado: ${zname}`); }
+  else { note = ' · zip conservado'; log(1, 'Zip conservado'); }
+  $('#zipdir').hidden = true; S.zip = null;
+  await loadFiles(as, `${ok} imágenes descomprimidas${other ? ` · ${other} archivos descartados` : ''}${note}`);
+}
+async function loadFiles(dir, info) {
+  S.dir = dir; S.files = []; S.names = new Set(); S.boxes = []; S.res = []; S.done = false;
+  for await (const [n, h] of dir.entries()) { S.names.add(n.toLowerCase()); if (h.kind === 'file' && IMG.test(n)) S.files.push({name: n, handle: h}); }
+  S.files.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+  log(2, `Leyendo ${S.files.length} imágenes de «assets»…`); begin(2, 'leyendo assets');
+  const {bad, tw} = await prepareAssets();
+  $('#fstat').textContent = `assets · ${S.files.length} imágenes · ${info}` + (tw ? ` · ${tw} duplicadas (se conservan)` : '') + (bad ? ` · ${bad} no se pudieron leer` : '');
+  showShot(); table(); S.reload = true;
+  msg(S.files.length ? `✔ assets listo con ${S.files.length} imágenes. ${$('#in').files[0] ? 'Volviendo a buscar en la captura…' : 'Ahora carga la captura de Figma.'}` : 'La carpeta «assets» ha quedado sin imágenes.', S.files.length ? 'ok' : 'er');
+}
+
+$('#dir').onclick = () => guarded(pickFolder);
+$('#zip').onclick = () => guarded(pickZip);
+$('#zipdir').onclick = () => guarded(confirmZipDir);
+$('#in').onchange = analyze;
+$('#min').onchange = analyze;
+$('#ro').onclick = () => { S.boxes = readingOrder(S.boxes); log(6, 'Recuadros reordenados por posición'); S.done = false; showShot(); table(); };
+$('#cat').oninput = () => { S.done = false; table(); };
+$('#go').onclick = ordenar;
+$('#dg').onclick = diag;
+$('#logcp').onclick = async () => { try { await navigator.clipboard.writeText($('#log').innerText); msg('Registro copiado al portapapeles.', 'ok'); } catch { msg('No se pudo copiar el registro.', 'er'); } };
+$('#logcl').onclick = () => { $('#log').innerHTML = ''; };
+log(0, 'Herramienta lista. Paso 1: elige la carpeta «assets» o el archivo .zip.');
+ctl();
+</script>
+</body>
+</html>
